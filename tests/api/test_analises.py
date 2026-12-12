@@ -79,3 +79,13 @@ def test_saude_and_exemplos(client_sem_kb):
     assert s["status"] == "ok" and s["trechos_indice"] == 0 and s["llm_backend"] == "mock"
     nomes = [e["nome"] for e in client_sem_kb.get("/api/exemplos").json()]
     assert "caso_alto_risco" in nomes
+
+
+def test_type_errors_come_back_in_portuguese(client):
+    v = dict(ALTO, idade=30.5)
+    r = client.post("/api/analises", json={"vitals": v, "relato": ""})
+    assert r.status_code == 422
+    msg = " ".join(r.json()["detail"])
+    assert "Input should" not in msg and "idade" in msg and "inteiro" in msg
+    r = client.post("/api/analises", content=b"{nao-json", headers={"content-type": "application/json"})
+    assert r.status_code == 422 and "JSON" in r.json()["detail"][0] and "inválido" in r.json()["detail"][0]

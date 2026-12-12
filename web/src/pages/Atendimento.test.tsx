@@ -88,3 +88,16 @@ test('decision requires justification and confirms', async () => {
   expect(m.decidir.mock.calls[0][1]).toMatchObject({ acao: 'aceitar', classe_final: 'high risk', indicadores_finais: ['AMEACA_MORTE'] })
   expect(await screen.findByText(/Decisão registrada/)).toBeInTheDocument()
 })
+
+test('fonar catalog failure is shown, never downgrades a grave indicator', async () => {
+  const u = userEvent.setup()
+  m.fonar.mockReset().mockRejectedValueOnce(new ApiError(0, ['Não foi possível falar com a API.']))
+    .mockResolvedValue([{ codigo: 'AMEACA_MORTE', pergunta: 'Houve ameaça de morte?', grave: true }])
+  m.analisar.mockResolvedValue(ANALISE)
+  renderApp(<Atendimento />)
+  await u.click(screen.getByRole('button', { name: 'Analisar' }))
+  expect(await screen.findByText(/catálogo de indicadores/i)).toBeInTheDocument()
+  expect(screen.queryByText('atenção')).not.toBeInTheDocument()
+  await u.click(screen.getByRole('button', { name: 'Recarregar catálogo' }))
+  expect(await screen.findByText('grave')).toBeInTheDocument()
+})

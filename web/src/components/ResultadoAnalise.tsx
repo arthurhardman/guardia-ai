@@ -54,7 +54,7 @@ export function ResultadoAnalise({ a, catalogo }: { a: AnaliseOut; catalogo: Ind
                 return (
                   <li key={i.codigo} className="rounded-lg border border-slate-200 p-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tom={d?.grave ? 'perigo' : 'alerta'}>{d?.grave ? 'grave' : 'atenção'}</Badge>
+                      {d && <Badge tom={d.grave ? 'perigo' : 'alerta'}>{d.grave ? 'grave' : 'atenção'}</Badge>}
                       <code className="text-xs font-semibold">{i.codigo}</code>
                       <span className="text-sm text-slate-600">{d?.pergunta}</span>
                     </div>

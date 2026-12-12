@@ -44,3 +44,14 @@ def test_text_without_pii_unchanged():
     t = "Ele grita comigo todos os dias e não me deixa sair de casa."
     r = anonymize(t)
     assert r.texto == t and sum(r.contagem.values()) == 0
+
+
+def test_full_name_surnames_masked():
+    r = anonymize("Meu nome é Maria da Silva e meu marido João Pereira dos Santos me bate. Ele mora com o Carlos.")
+    assert "Silva" not in r.texto and "Pereira" not in r.texto and "Santos" not in r.texto
+    assert "Meu nome é [NOME]" in r.texto and "meu marido [NOME] me bate" in r.texto
+
+
+def test_surname_rule_keeps_law_and_sentence_start():
+    r = anonymize("Meu marido Ricardo. Depois disso procurei ajuda pela Lei Maria da Penha.")
+    assert "Depois disso" in r.texto and "Lei Maria da Penha" in r.texto

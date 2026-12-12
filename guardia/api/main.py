@@ -37,7 +37,19 @@ def _mensagem(err: dict) -> str:
         return f"{nome} é obrigatório"
     if tipo in ("literal_error", "enum"):
         return f"{nome} com valor inválido"
-    return err["msg"].removeprefix("Value error, ")
+    if tipo == "json_invalid":
+        return "JSON inválido no corpo da requisição"
+    if tipo in ("int_parsing", "int_from_float", "int_type"):
+        return f"{nome} deve ser um número inteiro"
+    if tipo in ("float_parsing", "float_type", "finite_number"):
+        return f"{nome} deve ser um número"
+    if tipo == "string_type":
+        return f"{nome} deve ser um texto"
+    if tipo == "list_type":
+        return f"{nome} deve ser uma lista"
+    if tipo == "value_error":
+        return err["msg"].removeprefix("Value error, ")  # mensagens nossas, já em português
+    return f"{nome} com valor inválido"
 
 
 def create_app(settings: Settings | None = None, deps: Deps | None = None) -> FastAPI:

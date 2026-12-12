@@ -82,7 +82,7 @@ export default function Atendimento() {
 
       {erro && (erro.status === 0 ? (
         <Alerta tom="perigo" titulo="Não foi possível falar com a API.">
-          <p>Confira se a API está no ar (http://localhost:8000/api/saude).</p>
+          <p>Confira se a API está no ar (<code>/api/saude</code> neste mesmo endereço).</p>
           <Button variante="secundaria" className="mt-2" onClick={analisar}>Tentar de novo</Button>
         </Alerta>
       ) : (
@@ -90,6 +90,12 @@ export default function Atendimento() {
       ))}
 
       {analise.isPending && <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-56" /></div>}
+      {resultado && !analise.isPending && catalogo.isError && (
+        <Alerta tom="alerta" titulo="Não foi possível carregar o catálogo de indicadores">
+          <p>Sem ele, a gravidade dos indicadores e a lista para confirmar na decisão ficam indisponíveis.</p>
+          <Button variante="secundaria" className="mt-2" onClick={() => catalogo.refetch()}>Recarregar catálogo</Button>
+        </Alerta>
+      )}
       {resultado && !analise.isPending && (
         <>
           <ResultadoAnalise a={resultado} catalogo={catalogo.data ?? []} />

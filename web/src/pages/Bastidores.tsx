@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { Mermaid } from '../components/Mermaid'
-import { Alerta, Card, CardTitle, Skeleton, cx } from '../components/ui'
+import { Alerta, Button, Card, CardTitle, Skeleton, cx } from '../components/ui'
 import { useUltimaAnalise } from '../ultimaAnalise'
 
 const ABAS = [
@@ -28,7 +28,12 @@ export default function Bastidores() {
 
       <Card>
         <CardTitle sub="Gerado pelo próprio LangGraph (GET /api/bastidores). Linha tracejada = aresta condicional.">O grafo</CardTitle>
-        {b.data ? <Mermaid codigo={b.data.mermaid} /> : <Skeleton className="h-64" />}
+        {b.isError ? (
+          <Alerta tom="perigo" titulo="Não foi possível carregar os bastidores">
+            <p>{(b.error as ApiError).mensagens?.join(' ') ?? String(b.error)}</p>
+            <Button variante="secundaria" className="mt-2" onClick={() => b.refetch()}>Tentar de novo</Button>
+          </Alerta>
+        ) : b.data ? <Mermaid codigo={b.data.mermaid} /> : <Skeleton className="h-64" />}
       </Card>
 
       <Card>

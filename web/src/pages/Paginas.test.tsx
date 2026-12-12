@@ -74,3 +74,23 @@ test('bastidores with last analysis shows trace ms and prompts', async () => {
   await u.click(screen.getByRole('tab', { name: 'Redator do parecer' }))
   expect(screen.getByText('PROMPT DO REDATOR')).toBeInTheDocument()
 })
+
+test('bastidores api down shows error with retry', async () => {
+  const u = userEvent.setup()
+  const { ApiError } = await import('../api/client')
+  m.bastidores.mockReset().mockRejectedValueOnce(new ApiError(0, ['Não foi possível falar com a API.'])).mockResolvedValue(BAST)
+  renderApp(<Bastidores />)
+  await u.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+  expect(await screen.findByTestId('mermaid')).toHaveTextContent('graph TD')
+})
+
+test('auditoria detail failure shows message, not blank', async () => {
+  const u = userEvent.setup()
+  const { ApiError } = await import('../api/client')
+  m.auditoria.mockResolvedValue({ total: 1, com_decisao: 0, taxa_correcao: 0, itens: [
+    { id: 'cccc3333-z', ts: '2026-12-12T09:00:00+00:00', classe_sugerida: 'low risk', indicadores_sugeridos: [], prioridade: false, decisao: null }] })
+  m.analise.mockRejectedValue(new ApiError(404, ['Análise não encontrada.']))
+  renderApp(<Auditoria />)
+  await u.click(await screen.findByText('cccc3333'))
+  expect(await screen.findByText('Análise não encontrada.')).toBeInTheDocument()
+})

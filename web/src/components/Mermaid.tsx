@@ -13,7 +13,7 @@ export function Mermaid({ codigo }: { codigo: string }) {
         const r = await mermaid.render(`m${id}`, codigo)
         if (vivo) setSvg(r.svg)
       } catch { if (vivo) setErro(true) }
-    })
+    }).catch(() => { if (vivo) setErro(true) })
     return () => { vivo = false }
   }, [codigo, id])
   if (erro) return <pre className="overflow-x-auto text-xs">{codigo}</pre>

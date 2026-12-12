@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { CLASSE_PT } from '../api/types'
 import { Alerta, Badge, Button, Card, CardTitle, Skeleton } from '../components/ui'
 
@@ -59,7 +59,12 @@ export default function Auditoria() {
       {sel && (
         <Card>
           <CardTitle sub="Registro completo como está no arquivo de auditoria (JSONL).">Análise {sel.slice(0, 8)}</CardTitle>
-          {det.isPending ? <Skeleton className="h-40" /> : (
+          {det.isError ? (
+            <Alerta tom="perigo" titulo="Não foi possível abrir este registro">
+              <p>{(det.error as ApiError).mensagens?.join(' ') ?? String(det.error)}</p>
+              <Button variante="secundaria" className="mt-2" onClick={() => det.refetch()}>Tentar de novo</Button>
+            </Alerta>
+          ) : det.isPending ? <Skeleton className="h-40" /> : (
             <pre className="max-h-[32rem] overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-slate-100">{JSON.stringify(det.data, null, 2)}</pre>
           )}
         </Card>

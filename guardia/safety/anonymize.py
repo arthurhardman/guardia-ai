@@ -30,6 +30,8 @@ _GATILHOS = (r"me chamo|meu nome é|meu nome e|marido|esposo|companheiro|namorad
              r"sr\.|sra\.|senhor|senhora|dona|seu")
 _NOME_APOS_GATILHO = re.compile(rf"(?i:\b(?:{_GATILHOS}))\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)")
 _PROTEGIDOS = ["Lei Maria da Penha", "Maria da Penha"]
+_MAIUSC = r"[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+"
+_SOBRENOMES = re.compile(rf"\[NOME\](?:\s+(?:(?:da|de|do|dos|das|e)\s+)?{_MAIUSC})+")
 
 
 @lru_cache
@@ -69,6 +71,12 @@ def anonymize(text: str) -> AnonResult:
         return m.group(0)
 
     text = re.sub(r"\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\b", _troca_lista, text)
+
+    # Sobrenomes: palavras capitalizadas (com da/de/do/dos/das/e) logo depois de um [NOME].
+    def _troca_sobrenome(m: re.Match) -> str:
+        return "[NOME]"
+
+    text = _SOBRENOMES.sub(_troca_sobrenome, text)
 
     for k, p in guard.items():
         text = text.replace(k, p)
