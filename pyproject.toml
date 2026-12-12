@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guardia-ai"
+version = "0.1.0"
+description = "Guardiã AI — apoio à triagem de gestantes (risco materno + relato de violência)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pandas>=2.2",
+  "scikit-learn>=1.5",
+  "xgboost>=2.1",
+  "shap>=0.46",
+  "joblib>=1.4",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "langgraph>=0.2",
+  "langchain-core>=0.3",
+  "langchain-anthropic>=0.3",
+  "langchain-ollama>=0.2",
+  "langchain-chroma>=0.1",
+  "langchain-huggingface>=0.1",
+  "langchain-text-splitters>=0.3",
+  "sentence-transformers>=3.0",
+  "chromadb>=0.5",
+  "pypdf>=5.0",
+  "streamlit>=1.40",
+  "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "fpdf2>=2.8", "ipykernel>=6.29", "nbconvert>=7.16"]
+
+[tool.setuptools.packages.find]
+include = ["guardia*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
