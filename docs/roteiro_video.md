@@ -1,7 +1,7 @@
 # Roteiro do vídeo: Guardiã AI (até 15 min)
 
 **Antes de gravar**
-- `docker compose up -d` (ou `streamlit run app/Atendimento.py`) com `ANTHROPIC_API_KEY` no `.env` e `GUARDIA_LLM_BACKEND=claude`.
+- `docker compose up -d` (interface em http://localhost:8080) com `ANTHROPIC_API_KEY` no `.env` e `GUARDIA_LLM_BACKEND=claude`.
 - Esvazie a auditoria de demonstração: `mv audit/audit.jsonl audit/antes-do-video.jsonl`.
 - Deixe abertos: a interface, o README no GitHub, `notebooks/02_modelos.ipynb` e `docs/relatorio.pdf`.
 - Rode uma análise antes, para o primeiro carregamento (modelo e embeddings) não aparecer no vídeo.

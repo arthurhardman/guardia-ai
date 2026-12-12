@@ -2,6 +2,8 @@
 
 > Objetivo: seguir um clique em **Analisar** desde a tela até a linha gravada na auditoria.
 
+O clique na tela React vira um `POST /api/analises`, e a FastAPI chama `graph.invoke` (o caminho até a API está no [guia 06](06_api_e_front.md)). Daqui em diante tudo acontece no Python.
+
 ## O grafo
 
 O fluxo é um `StateGraph` do **LangGraph**, montado em `build_graph` ([`guardia/graph.py:92`](../../guardia/graph.py)). Cada nó é uma função pequena que lê o estado, devolve só o que mudou e grava uma linha de **trace**: nome do nó, resumo da entrada e da saída e tempo em ms.
@@ -17,7 +19,7 @@ flowchart TD
   B --> G[gerar_parecer<br/>LLM com citações]
   G --> U[guardrail_saida<br/>remove dose, prescrição, diagnóstico]
   U --> L[registrar<br/>auditoria JSONL]
-  L --> E([tela])
+  L --> E([resposta JSON → tela])
 ```
 
 ## Nó a nó

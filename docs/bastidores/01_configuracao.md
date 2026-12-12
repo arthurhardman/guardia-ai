@@ -18,7 +18,7 @@ flowchart LR
 - **Prefixo `GUARDIA_`** (`config.py:18`): `high_risk_threshold` vira a variável `GUARDIA_HIGH_RISK_THRESHOLD`.
 - **Exceção:** a chave da Anthropic aceita o nome padrão `ANTHROPIC_API_KEY`, sem prefixo.
 - **`SecretStr`:** a chave nunca aparece em `print`, logs ou auditoria. `public_dict()` (`config.py:45`) devolve a configuração **sem** a chave, só com `anthropic_api_key_definida: true/false`. É isso que a auditoria e a tela Bastidores mostram.
-- **`get_settings()`** (`config.py:53`) é cacheado (`lru_cache`): o `.env` é lido uma vez por processo. **Mudou o `.env`? Reinicie** o Streamlit ou o container.
+- **`get_settings()`** (`config.py:53`) é cacheado (`lru_cache`): o `.env` é lido uma vez por processo. **Mudou o `.env`? Reinicie** a API (uvicorn) ou o container.
 
 ## As variáveis que importam
 

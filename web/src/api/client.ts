@@ -13,6 +13,9 @@ export class ApiError extends Error {
   }
 }
 
+const SEM_API = 'Não foi possível falar com a API.'
+const PROXY_SEM_API = [502, 503, 504]
+
 async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
   let r: Response
   try {
@@ -21,8 +24,10 @@ async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     })
   } catch {
-    throw new ApiError(0, ['Não foi possível falar com a API.'])
+    throw new ApiError(0, [SEM_API])
   }
+  // 502/503/504 vêm do proxy (nginx no Docker, Vite no dev) quando a API está fora do ar.
+  if (PROXY_SEM_API.includes(r.status)) throw new ApiError(0, [SEM_API])
   if (!r.ok) {
     let mensagens = [`Erro ${r.status}`]
     try {

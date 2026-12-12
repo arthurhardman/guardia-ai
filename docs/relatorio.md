@@ -36,8 +36,9 @@ Em seguida a profissional **aceita, ajusta ou descarta** a sugestão, com justif
 | ML | scikit-learn, XGBoost, SHAP |
 | LLM | Claude `claude-haiku-5-5` via LangChain, com saída estruturada (Pydantic). Alternativas: Ollama, ou `mock` para testes |
 | RAG | ChromaDB + `paraphrase-multilingual-MiniLM-L12-v2` (local) |
-| Interface | Streamlit: Atendimento, Pergunte aos protocolos, Auditoria, Bastidores |
-| Empacotamento | Docker + docker-compose, com healthcheck e ingestão automática |
+| API | FastAPI: análise, decisão, perguntas aos protocolos, auditoria e bastidores; erros de validação em português |
+| Interface | React + TypeScript (Vite, Tailwind, TanStack Query, Recharts): Atendimento, Pergunte aos protocolos, Auditoria, Bastidores |
+| Empacotamento | Docker + docker-compose: `api` (healthcheck, ingestão automática) e `web` (nginx) |
 
 ## 3. Dados e preparação
 
@@ -137,7 +138,7 @@ Os erros da linha de base mostram por que usar uma LLM. "Gravidez" disparou o in
 ## 11. Como reproduzir
 
 ```
-docker compose up -d --build        # interface em http://localhost:8501
+docker compose up -d --build        # interface em http://localhost:8080
 python scripts/train.py             # treino e métricas do ML
 python scripts/eval_rag.py          # avaliação do RAG
 python scripts/eval_fonar.py        # avaliação dos indicadores (use GUARDIA_LLM_BACKEND)

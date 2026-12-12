@@ -1,18 +1,30 @@
+# Dois serviços:
+#   api — FastAPI + grafo + modelo + RAG (porta 8000, só na rede interna do compose)
+#   web — front React servido pelo nginx, que também repassa /api para a api (porta 8080 no seu Mac)
 services:
-  guardia:
+  api:
     build: .
-    image: guardia-ai:latest
-    container_name: guardia-ai
+    image: guardia-ai-api:latest
+    container_name: guardia-api
     env_file:
       - path: .env       # chave e configurações (opcional: sem ele, valores padrão)
         required: false
-    ports:
-      - "8501:8501"
     volumes:
       - ./data/kb:/app/data/kb:ro      # PDFs da base de conhecimento (leitura)
       - ./models:/app/models:ro        # modelo treinado (leitura)
       - chroma:/app/chroma             # índice vetorial (persistente, gerenciado pelo Docker)
       - ./audit:/app/audit             # trilha de auditoria (visível no host)
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: guardia-ai-web:latest
+    container_name: guardia-web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy     # só sobe quando a API responde em /api/saude
     restart: unless-stopped
 
 volumes:

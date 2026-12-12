@@ -39,7 +39,8 @@ flowchart TD
 | Protocolos | ChromaDB + embeddings multilíngues locais | `guardia/rag/` |
 | Segurança | anonimização, guardrail de saída, catálogo FONAR | `guardia/safety/` |
 | Auditoria | JSONL só de acréscimo + taxa de correção humana | `guardia/audit.py` |
-| Interface | Streamlit: Atendimento, Protocolos, Auditoria, Bastidores | `app/` |
+| API | FastAPI (`/api/...`, documentação em `/api/docs`) | `guardia/api/` |
+| Interface | React + Vite + Tailwind: Atendimento, Protocolos, Auditoria, Bastidores | `web/` |
 
 ## Como rodar
 
@@ -50,7 +51,7 @@ cp .env.example .env          # preencha ANTHROPIC_API_KEY (opcional)
 docker compose up -d --build  # 1ª subida indexa os PDFs (~2 min)
 ```
 
-Abra http://localhost:8501. Sem a chave, a aplicação funciona com ML, SHAP e RAG, e o parecer aparece como "LLM indisponível".
+Abra http://localhost:8080. São dois containers: `api` (FastAPI, porta interna 8000) e `web` (nginx com o React, que repassa `/api` para a `api`). Sem a chave, a aplicação funciona com ML, SHAP e RAG, e as etapas do LLM aparecem como "Etapa com falha".
 
 ### Local (venv)
 
@@ -59,11 +60,14 @@ python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python scripts/download_data.py   # dataset UCI
 .venv/bin/python scripts/train.py           # treina e grava models/
 .venv/bin/python scripts/ingest.py          # indexa data/kb/*.pdf (ver data/kb/FONTES.md)
-.venv/bin/streamlit run app/Atendimento.py
+.venv/bin/uvicorn guardia.api.main:app --reload --port 8000   # terminal 1: API
+cd web && npm install && npm run dev                          # terminal 2: front em http://localhost:5173
 ```
 
+No modo dev, o Vite repassa `/api` para a porta 8000. A documentação interativa da API fica em http://localhost:8000/api/docs.
+
 - Linha de comando: `.venv/bin/python -m guardia.cli examples/caso_alto_risco.json`
-- Testes, sem rede e sem LLM real: `.venv/bin/pytest -q`
+- Testes, sem rede e sem LLM real: `.venv/bin/pytest -q` (API e núcleo) e `cd web && npm test -- --run` (telas)
 
 ### Variáveis de ambiente
 
@@ -110,7 +114,8 @@ Os guias em [`docs/bastidores/`](docs/bastidores/) explicam cada camada e termin
 [caminho da requisição](docs/bastidores/02_caminho_da_requisicao.md) ·
 [ML em produção](docs/bastidores/03_ml_em_producao.md) ·
 [RAG por dentro](docs/bastidores/04_rag_por_dentro.md) ·
-[Docker](docs/bastidores/05_docker.md).
+[Docker](docs/bastidores/05_docker.md) ·
+[API e front](docs/bastidores/06_api_e_front.md).
 
 ## Fontes
 

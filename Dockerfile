@@ -1,4 +1,4 @@
-# Guardiã AI — imagem da aplicação (Streamlit + grafo + modelo + RAG)
+# Guardiã AI — imagem da API (FastAPI + grafo + modelo + RAG). O front fica em web/Dockerfile.
 FROM python:3.12-slim
 
 # libgomp1: paralelismo do XGBoost/scikit-learn
@@ -25,7 +25,6 @@ ENV HF_HUB_OFFLINE=1
 
 # 3) código
 COPY guardia ./guardia
-COPY app ./app
 COPY scripts ./scripts
 COPY examples ./examples
 COPY data/nomes_comuns.txt ./data/nomes_comuns.txt
@@ -33,7 +32,7 @@ COPY data/synthetic ./data/synthetic
 COPY data/kb/FONTES.md ./data/kb/FONTES.md
 RUN chmod +x scripts/entrypoint.sh
 
-EXPOSE 8501
+EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=5 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=4)"
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/saude', timeout=4)"
 ENTRYPOINT ["scripts/entrypoint.sh"]

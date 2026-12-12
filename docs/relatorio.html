@@ -62,12 +62,16 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
   <td>ChromaDB + <code>paraphrase-multilingual-MiniLM-L12-v2</code> (local)</td>
 </tr>
 <tr>
+  <td>API</td>
+  <td>FastAPI: análise, decisão, perguntas aos protocolos, auditoria e bastidores; erros de validação em português</td>
+</tr>
+<tr>
   <td>Interface</td>
-  <td>Streamlit: Atendimento, Pergunte aos protocolos, Auditoria, Bastidores</td>
+  <td>React + TypeScript (Vite, Tailwind, TanStack Query, Recharts): Atendimento, Pergunte aos protocolos, Auditoria, Bastidores</td>
 </tr>
 <tr>
   <td>Empacotamento</td>
-  <td>Docker + docker-compose, com healthcheck e ingestão automática</td>
+  <td>Docker + docker-compose: <code>api</code> (healthcheck, ingestão automática) e <code>web</code> (nginx)</td>
 </tr>
 </tbody>
 </table>
@@ -229,7 +233,7 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <li><strong>Extensões planejadas.</strong> Relato por áudio (transcrição), detecção de anomalias nos sinais vitais e PII gerenciada.</li>
 </ul>
 <h2>11. Como reproduzir</h2>
-<pre><code>docker compose up -d --build        # interface em http://localhost:8501
+<pre><code>docker compose up -d --build        # interface em http://localhost:8080
 python scripts/train.py             # treino e métricas do ML
 python scripts/eval_rag.py          # avaliação do RAG
 python scripts/eval_fonar.py        # avaliação dos indicadores (use GUARDIA_LLM_BACKEND)
