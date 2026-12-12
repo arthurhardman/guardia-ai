@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     audit_path: Path = Path("audit/audit.jsonl")
     log_level: str = "INFO"
 
+    # API: origens liberadas no CORS (o Vite de desenvolvimento roda em outra porta)
+    cors_origins: list[str] = ["http://localhost:5173"]
+
     def public_dict(self) -> dict:
         """Configuração em uso, sem segredos (aba Bastidores e auditoria)."""
         data = self.model_dump(mode="json", exclude={"anthropic_api_key"})
