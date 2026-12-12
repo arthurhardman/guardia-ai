@@ -13,8 +13,8 @@ def kb(tmp_path):
                               "O juiz pode conceder medida protetiva de urgencia a ofendida."])
     make_pdf(kb / "manual.pdf", ["A pre-eclampsia exige encaminhamento ao pre-natal de alto risco."])
     (kb / "FONTES.md").write_text(
-        "| arquivo | título | órgão | url |\n|---|---|---|---|\n"
-        "| lei.pdf | Lei de Teste | Congresso | http://x |\n")
+        "| arquivo | título | contexto | órgão | url |\n|---|---|---|---|---|\n"
+        "| lei.pdf | Lei de Teste | seguranca | Congresso | http://x |\n")
     return kb
 
 
@@ -56,3 +56,13 @@ def test_empty_index(tmp_path):
     r = Retriever(s, embeddings=HashEmbeddings())
     assert r.vazio() is True
     assert r.buscar("qualquer coisa") == []
+
+
+def test_filter_by_context(settings):
+    ingest(settings.kb_dir, settings, embeddings=HashEmbeddings())
+    r = Retriever(settings, embeddings=HashEmbeddings())
+    seg = r.buscar("medida protetiva", contexto="seguranca")
+    assert "lei.pdf" in {t.arquivo for t in seg}
+    # manual.pdf não está no FONTES.md → contexto "geral", entra em qualquer filtro
+    sau = r.buscar("medida protetiva", contexto="saude", k=5)
+    assert {t.arquivo for t in sau} == {"manual.pdf"}  # lei.pdf (seguranca) fica de fora

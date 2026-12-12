@@ -11,13 +11,6 @@ BASE = dict(idade=28, pa_sistolica=110, pa_diastolica=70, glicemia_mmol=7.0,
             temperatura_c=36.8, freq_cardiaca=76)
 
 
-@pytest.fixture
-def artifact(tmp_path, synthetic_df) -> Path:
-    p = tmp_path / "risk_model.joblib"
-    save_artifact(train_and_select(synthetic_df), DedupReport(60, 60), p)
-    return p
-
-
 def test_vitals_rejects_out_of_range():
     with pytest.raises(ValidationError) as e:
         Vitals(**{**BASE, "idade": 5})

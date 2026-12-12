@@ -24,3 +24,12 @@ def synthetic_df() -> pd.DataFrame:
                 "RiskLevel": label,
             })
     return pd.DataFrame(rows)
+
+
+@pytest.fixture
+def artifact(tmp_path, synthetic_df):
+    from guardia.ml.data import DedupReport
+    from guardia.ml.train import save_artifact, train_and_select
+    p = tmp_path / "model" / "risk_model.joblib"
+    save_artifact(train_and_select(synthetic_df), DedupReport(60, 60), p)
+    return p

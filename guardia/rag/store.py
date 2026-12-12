@@ -28,17 +28,27 @@ def _embeddings_padrao(s: Settings) -> Embeddings:
                                  encode_kwargs={"normalize_embeddings": True})
 
 
-def nomes_amigaveis(kb_dir: Path) -> dict[str, str]:
-    """Lê a tabela de data/kb/FONTES.md: | arquivo | título | órgão | url |."""
+def fontes(kb_dir: Path) -> dict[str, dict]:
+    """Lê a tabela de data/kb/FONTES.md (colunas: arquivo, título, contexto, ...).
+
+    Devolve {arquivo: {"titulo": ..., "contexto": "saude"|"seguranca"|"geral"}}.
+    """
     f = Path(kb_dir) / "FONTES.md"
     if not f.exists():
         return {}
-    nomes = {}
+    cab, out = None, {}
     for linha in f.read_text(encoding="utf-8").splitlines():
+        if not linha.strip().startswith("|"):
+            continue
         cols = [c.strip() for c in linha.strip().strip("|").split("|")]
-        if len(cols) >= 2 and cols[0].lower().endswith(".pdf"):
-            nomes[cols[0]] = cols[1]
-    return nomes
+        if cab is None:
+            cab = [c.lower() for c in cols]
+            continue
+        if cols[0].lower().endswith(".pdf"):
+            row = dict(zip(cab, cols))
+            out[cols[0]] = {"titulo": row.get("título") or row.get("titulo") or Path(cols[0]).stem,
+                            "contexto": row.get("contexto") or "geral"}
+    return out
 
 
 def _store(s: Settings, emb: Embeddings) -> Chroma:
@@ -50,17 +60,18 @@ def _store(s: Settings, emb: Embeddings) -> Chroma:
 
 def ingest(kb_dir: Path, s: Settings, embeddings: Embeddings | None = None) -> IngestReport:
     emb = embeddings or _embeddings_padrao(s)
-    nomes = nomes_amigaveis(kb_dir)
+    meta = fontes(kb_dir)
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
     docs: list[Document] = []
     pdfs = sorted(Path(kb_dir).glob("*.pdf"))
     for pdf in pdfs:
-        doc_nome = nomes.get(pdf.name, pdf.stem)
+        info = meta.get(pdf.name, {"titulo": pdf.stem, "contexto": "geral"})
         for num, page in enumerate(PdfReader(pdf).pages, start=1):
             texto = re.sub(r"[ \t]+", " ", page.extract_text() or "").strip()
             for chunk in splitter.split_text(texto):
                 docs.append(Document(page_content=chunk,
-                                     metadata={"arquivo": pdf.name, "pagina": num, "doc": doc_nome}))
+                                     metadata={"arquivo": pdf.name, "pagina": num,
+                                               "doc": info["titulo"], "contexto": info["contexto"]}))
     store = _store(s, emb)
     store.delete_collection()          # recria do zero: reingestão não duplica
     store = _store(s, emb)
@@ -80,10 +91,14 @@ class Retriever:
     def vazio(self) -> bool:
         return self.total() == 0
 
-    def buscar(self, consulta: str, k: int | None = None) -> list[Trecho]:
+    def buscar(self, consulta: str, k: int | None = None, contexto: str | None = None) -> list[Trecho]:
+        """Busca os k trechos mais parecidos. `contexto` filtra por saude/seguranca
+        (documentos "geral" entram em qualquer filtro)."""
         if self.vazio():
             return []
-        res = self._store.similarity_search_with_relevance_scores(consulta, k=k or self.s.rag_top_k)
+        filtro = {"contexto": {"$in": [contexto, "geral"]}} if contexto else None
+        res = self._store.similarity_search_with_relevance_scores(
+            consulta, k=k or self.s.rag_top_k, filter=filtro)
         return [Trecho(doc=d.metadata["doc"], arquivo=d.metadata["arquivo"],
                        pagina=int(d.metadata["pagina"]), texto=d.page_content,
                        score=max(0.0, min(1.0, float(sc))))

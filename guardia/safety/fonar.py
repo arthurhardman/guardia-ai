@@ -24,7 +24,7 @@ FONAR_INDICADORES: list[IndicadorDef] = [
                  palavras_chave=["ameaç", "vou te pegar", "você vai ver"]),
     IndicadorDef(codigo="AMEACA_MORTE", questao_fonar="1/4", grave=True,
                  pergunta="Houve ameaça de morte (ex.: 'se não for minha, não será de mais ninguém')?",
-                 palavras_chave=["matar", "te mato", "não será de mais ninguém", "nao sera de mais ninguem"]),
+                 palavras_chave=["matar", "te mato", "me mata", "não será de mais ninguém", "nao sera de mais ninguem"]),
     IndicadorDef(codigo="AGRESSAO_GRAVE", questao_fonar="2", grave=True,
                  pergunta="Houve enforcamento, estrangulamento, sufocamento, queimadura, facada, tiro ou afogamento?",
                  palavras_chave=["enforc", "estrangul", "sufoc", "queim", "esfaque", "facada", "pescoço"]),
