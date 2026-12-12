@@ -1,0 +1,43 @@
+# 03 — O modelo de ML em produção
+
+> Objetivo: entender como um notebook vira um arquivo `.joblib` que a aplicação carrega, e o que acontece em cada previsão.
+
+## Do dado ao artefato
+
+```mermaid
+flowchart LR
+  CSV[data/raw/maternal_health_risk.csv<br/>1014 linhas] --> L[load_dataset<br/>tira duplicatas e FC inválida]
+  L --> D[451 linhas]
+  D --> T[train_and_select<br/>CV 5 dobras, 3 modelos]
+  T --> J[models/risk_model.joblib]
+  T --> M[models/metadata.json]
+```
+
+- **Limpeza** (`ml/data.py`): o dataset UCI tem **562 linhas duplicadas** (55%). Treinar com elas inflaria as métricas, porque a mesma gestante cairia em treino e teste. Sobram 452 únicas; uma com frequência cardíaca 7 bpm é descartada.
+- **Seleção** (`ml/train.py:56`): Regressão Logística, Random Forest e XGBoost, todos com **peso por classe** (alto risco é minoria). O critério é o **recall de alto risco** na validação cruzada, com o F1 macro como desempate.
+
+| Modelo | Recall alto (CV) | F1 macro (CV) |
+|---|---|---|
+| Regressão Logística | 0,65 | 0,54 |
+| **Random Forest** ✔ | **0,76** | **0,61** |
+| XGBoost | 0,72 | 0,61 |
+
+- **Artefato:** `save_artifact` (`train.py:80`) grava o *pipeline* inteiro (pré-processamento + modelo) com joblib. O `metadata.json` guarda nome do modelo, data, contagens e métricas. A aplicação lê os dois e a tela Bastidores mostra o metadata.
+
+## Uma previsão
+
+`RiskPredictor.predict` ([`ml/predictor.py:91`](../../guardia/ml/predictor.py)):
+
+1. `Vitals` valida as faixas (`predictor.py:28`) e **converte °C → °F**, porque o dataset está em Fahrenheit.
+2. `predict_proba` dá as 3 probabilidades.
+3. **Regra do limiar:** se P(alto) ≥ limiar → alto risco; senão, a maior entre baixo e médio.
+4. **SHAP** (`predictor.py:106`) calcula quanto cada sinal vital empurrou para a classe escolhida.
+
+## Tarefas do Arthur
+
+1. **Retreine.** Rode `.venv/bin/python scripts/train.py`.
+   **Esperado:** imprime `Linhas: 1014 brutas → 452 únicas → 451 válidas`, a tabela de CV acima, `Escolhido: RandomForest` e `Teste — recall alto risco: 0.870`. O `trained_at` do `models/metadata.json` muda.
+2. **Teste a validação.** Na tela Atendimento, digite PA diastólica 150 e sistólica 120.
+   **Esperado:** erro em português, "pa_diastolica deve ser menor que pa_sistolica", e o modelo **não** roda.
+3. **Leia o SHAP do caso de alto risco.** Rode `examples/caso_alto_risco.json` e olhe o nó `explicar` no trace.
+   **Esperado:** PA sistólica (~+0,27) e glicemia (~+0,18) são os fatores que mais pesam, coerente com o manual de gestação de alto risco.

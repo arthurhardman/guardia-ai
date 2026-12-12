@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Guardiã AI — Relatório técnico</title><style>
+@page { size: A4; margin: 18mm 16mm; }
+body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d1d1f; }
+h1 { font-size: 20pt; border-bottom: 2px solid #8a2b4a; padding-bottom: 4px; }
+h2 { font-size: 14pt; color: #8a2b4a; margin-top: 18px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; page-break-after: avoid; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #ccc; padding: 3px 7px; text-align: left; }
+th { background: #f4eef0; }
+img { max-width: 55%; display: block; margin: 8px auto; page-break-inside: avoid; }
+code { background: #f3f3f3; padding: 0 3px; border-radius: 3px; font-size: 9pt; }
+pre { background: #f6f6f6; padding: 8px; font-size: 8.5pt; white-space: pre-wrap; }
+blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; background: #fdf6f8; }
+</style></head><body><h1>Guardiã AI — Relatório técnico</h1>
+<p><strong>Hackathon Fase 5 — IA para Devs (FIAP POSTECH)</strong> · Cenário: triagem de gestantes no pré-natal</p>
+<p><strong>Autoria:</strong> <em>[preencher: nomes e RMs do grupo]</em> · <strong>Repositório:</strong> <em>[preencher link]</em> · <strong>Vídeo:</strong> <em>[preencher link]</em></p>
+<blockquote>
+<p><strong>Aviso de uso.</strong> A Guardiã AI é uma ferramenta de <strong>apoio</strong>. Não faz diagnóstico, não prescreve e não toma decisões automáticas de segurança. Todos os dados usados são públicos ou sintéticos.</p>
+</blockquote>
+<h2>1. Problema</h2>
+<p>Na consulta de pré-natal, a mesma profissional de saúde precisa perceber dois riscos:</p>
+<ul>
+<li>o <strong>risco materno-clínico</strong>, como hipertensão e glicemia alterada, que levam à gestação de alto risco;</li>
+<li>o <strong>risco de violência doméstica</strong>, que costuma se intensificar na gestação e aparece no relato da paciente.</li>
+</ul>
+<p>Esses sinais normalmente são avaliados em momentos e instrumentos diferentes. O objetivo da Guardiã AI é reunir os dois num <strong>parecer de apoio único, explicável e com fontes citadas</strong>, deixando a decisão sempre com a profissional e registrando essa decisão para auditoria.</p>
+<h2>2. Solução e arquitetura</h2>
+<p>A aplicação é um fluxo <strong>LangGraph</strong> de 8 nós. Cada nó registra um <em>trace</em> com entrada, saída e tempo:</p>
+<ol>
+<li><strong>anonimizar.</strong> Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Daqui em diante só circula o texto anonimizado.</li>
+<li><strong>prever_risco.</strong> Um modelo de ML classifica o risco materno (baixo, médio ou alto) a partir de 6 sinais vitais.</li>
+<li><strong>explicar.</strong> O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.</li>
+<li><strong>analisar_relato.</strong> O Claude identifica <strong>indicadores de risco do FONAR</strong> (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a <strong>frase literal</strong> do relato como evidência. Este nó é pulado quando não há relato.</li>
+<li><strong>buscar_protocolos.</strong> RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.</li>
+<li><strong>gerar_parecer.</strong> O Claude redige o parecer em 5 seções, citando <code>[documento, p. N]</code>.</li>
+<li><strong>guardrail_saida.</strong> Remove frases com dose, prescrição ou afirmação diagnóstica e anexa o aviso fixo.</li>
+<li><strong>registrar.</strong> Grava a análise completa em JSONL, num registro em que só se acrescenta e nada se edita.</li>
+</ol>
+<p>Em seguida a profissional <strong>aceita, ajusta ou descarta</strong> a sugestão, com justificativa obrigatória. A decisão é gravada ligada à análise. O parecer da IA nunca é editado.</p>
+<table>
+<thead>
+<tr>
+  <th>Camada</th>
+  <th>Tecnologia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Orquestração</td>
+  <td>LangGraph (<code>StateGraph</code>, aresta condicional, trace por nó)</td>
+</tr>
+<tr>
+  <td>ML</td>
+  <td>scikit-learn, XGBoost, SHAP</td>
+</tr>
+<tr>
+  <td>LLM</td>
+  <td>Claude <code>claude-haiku-5-5</code> via LangChain, com saída estruturada (Pydantic). Alternativas: Ollama, ou <code>mock</code> para testes</td>
+</tr>
+<tr>
+  <td>RAG</td>
+  <td>ChromaDB + <code>paraphrase-multilingual-MiniLM-L12-v2</code> (local)</td>
+</tr>
+<tr>
+  <td>Interface</td>
+  <td>Streamlit: Atendimento, Pergunte aos protocolos, Auditoria, Bastidores</td>
+</tr>
+<tr>
+  <td>Empacotamento</td>
+  <td>Docker + docker-compose, com healthcheck e ingestão automática</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Dados e preparação</h2>
+<p><strong>Risco materno.</strong> Dataset UCI 863, <em>Maternal Health Risk</em>, com dados de hospitais da zona rural de Bangladesh. São 6 variáveis: idade, PA sistólica, PA diastólica, glicemia, temperatura e frequência cardíaca. O alvo tem 3 classes.</p>
+<table>
+<thead>
+<tr>
+  <th>Etapa</th>
+  <th>Linhas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bruto</td>
+  <td>1.014</td>
+</tr>
+<tr>
+  <td>Sem duplicatas exatas</td>
+  <td>452 (<strong>562 duplicatas, 55%</strong>)</td>
+</tr>
+<tr>
+  <td>Sem valor fisiologicamente impossível (FC = 7 bpm)</td>
+  <td><strong>451</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Remover as duplicatas foi a decisão mais importante da preparação. Com elas, cópias da mesma gestante caem no treino e no teste ao mesmo tempo, e as métricas ficam artificialmente altas. A divisão treino/teste é estratificada (80/20, semente 42). A temperatura do dataset está em °F: a interface recebe °C e converte.</p>
+<p><strong>Relatos.</strong> Criamos 30 relatos <strong>sintéticos</strong> rotulados com os indicadores esperados: 10 sem violência, 10 ambíguos e 10 graves. Nenhum relato real foi usado.</p>
+<p><strong>Base de conhecimento.</strong> Três documentos públicos, que somam 1.787 trechos:</p>
+<ul>
+<li>Manual de Gestação de Alto Risco (MS, 2022), contexto saúde;</li>
+<li>Resolução Conjunta CNJ/CNMP 5/2020 (FONAR), contexto segurança;</li>
+<li>Norma Técnica de Atenção Humanizada às Pessoas em Situação de Violência Sexual, contexto segurança.</li>
+</ul>
+<h2>4. Modelos e métricas</h2>
+<p>Comparamos três modelos com <strong>validação cruzada estratificada de 5 dobras</strong> no conjunto de treino. Todos usam peso por classe, porque alto risco é a classe minoritária.</p>
+<table>
+<thead>
+<tr>
+  <th>Modelo</th>
+  <th>Recall alto risco</th>
+  <th>F1 macro</th>
+  <th>Acurácia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Regressão Logística</td>
+  <td>0,65</td>
+  <td>0,54</td>
+  <td>0,58</td>
+</tr>
+<tr>
+  <td><strong>Random Forest</strong></td>
+  <td><strong>0,76</strong></td>
+  <td><strong>0,61</strong></td>
+  <td><strong>0,65</strong></td>
+</tr>
+<tr>
+  <td>XGBoost</td>
+  <td>0,72</td>
+  <td>0,61</td>
+  <td>0,63</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por que não acurácia.</strong> O erro mais grave é dizer &quot;baixo risco&quot; para uma gestante de alto risco: ela pode deixar de ser encaminhada ao pré-natal de alto risco. Por isso a <strong>métrica principal é o recall da classe alto risco</strong>, com F1 macro como desempate, para não sacrificar as outras classes.</p>
+<p>No conjunto de <strong>teste</strong> (91 casos), com a regra padrão (classe de maior probabilidade), o Random Forest atingiu <strong>recall de alto risco 0,87</strong>, precisão de alto risco 0,74 e F1 macro 0,62. A matriz abaixo usa essa regra.</p>
+<p><img src="figuras/confusao.png" alt="Matriz de confusão" /></p>
+<p><strong>Impacto dos erros.</strong> Dos 23 casos de alto risco do teste, <strong>nenhum foi classificado como baixo risco</strong>. Os 3 erros foram para risco médio. A maior confusão está entre baixo e médio: 11 casos médios foram previstos como baixos. É um erro de custo menor, porque a gestante continua em acompanhamento de rotina, mas ainda assim é uma limitação.</p>
+<p><strong>Limiar (a regra usada na aplicação).</strong> A aplicação não usa a classe de maior probabilidade: ela sugere alto risco sempre que P(alto) ≥ <strong>0,35</strong>; abaixo disso, a maior probabilidade entre baixo e médio. No teste, essa regra dá <strong>recall de alto risco 0,91</strong> com precisão 0,72. Com o limiar em 0,5, ficaria em 0,74. O custo são alguns alarmes a mais, que a profissional pode descartar. O limiar é configurável (<code>GUARDIA_HIGH_RISK_THRESHOLD</code>).</p>
+<p><img src="figuras/limiar.png" alt="Recall e precisão por limiar" /></p>
+<h2>5. Interpretabilidade</h2>
+<p>Usamos <strong>SHAP</strong> (<code>TreeExplainer</code>). Para a classe alto risco, os fatores que mais pesam em média são glicemia e pressão arterial. Isso bate com os critérios do Manual de Gestação de Alto Risco: diabetes e síndromes hipertensivas.</p>
+<p><img src="figuras/shap_alto.png" alt="Importância SHAP — alto risco" /></p>
+<p>A cada análise, a interface mostra os 6 fatores do caso com o sinal da contribuição. O parecer cita esses fatores, e a profissional pode conferir se o modelo &quot;olhou&quot; para o que faz sentido clinicamente.</p>
+<h2>6. LLM</h2>
+<p>O Claude é usado em duas etapas, ambas com <strong>temperatura baixa (0,2)</strong> e <strong>saída estruturada</strong> (Pydantic):</p>
+<ul>
+<li><strong>Análise do relato.</strong> O prompt inclui o catálogo de 16 indicadores do FONAR, 8 deles marcados como graves (ameaça com arma, ameaça de morte, estrangulamento, violência sexual, descumprimento de medida protetiva, escalada, acesso a arma e violência na gestação). A resposta passa por uma <strong>validação no código</strong>: são descartados os códigos fora do catálogo e as evidências que não são trechos literais do relato. Isso reduz alucinação.</li>
+<li><strong>Parecer.</strong> Seções fixas: Síntese, Fatores do modelo, Pontos de atenção no relato, O que dizem os protocolos e Lacunas de informação. Toda afirmação sobre protocolo deve citar <code>[documento, p. N]</code>. Quando a informação não está nos trechos, o modelo deve escrever &quot;Informação insuficiente nos protocolos consultados.&quot;</li>
+</ul>
+<p><strong>Prioridade sugerida.</strong> A interface destaca a análise quando há alto risco materno <strong>ou</strong> algum indicador grave. É um sinal de atenção, não uma decisão.</p>
+<h2>7. RAG</h2>
+<p>Os PDFs são lidos página por página. Cada trecho (1.000 caracteres, 150 de sobreposição) guarda documento, página e contexto. Na análise o grafo faz <strong>duas buscas</strong>: saúde (sempre) e segurança (quando a LLM encontrou indicador). Sem o filtro, o Manual de Gestação, que é muito maior, dominava também as perguntas sobre violência.</p>
+<table>
+<thead>
+<tr>
+  <th>Avaliação: 15 perguntas, documento esperado entre os k primeiros</th>
+  <th>hit@1</th>
+  <th>hit@3</th>
+  <th>hit@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Sem filtro de contexto</td>
+  <td>0,80</td>
+  <td>0,93</td>
+  <td>0,93</td>
+</tr>
+<tr>
+  <td><strong>Com filtro de contexto</strong></td>
+  <td><strong>0,87</strong></td>
+  <td>0,93</td>
+  <td><strong>1,00</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>8. Avaliação da extração de indicadores</h2>
+<p>Comparamos os indicadores extraídos com os rótulos dos 30 relatos sintéticos. Medimos precisão, recall e F1 (micro), e à parte o <strong>recall dos indicadores graves</strong>, pelo mesmo raciocínio do ML: deixar passar uma ameaça de morte é o erro mais caro.</p>
+<table>
+<thead>
+<tr>
+  <th>Extrator</th>
+  <th>Precisão</th>
+  <th>Recall</th>
+  <th>F1</th>
+  <th>Recall graves</th>
+  <th>Alarmes em relatos sem violência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Linha de base por palavras-chave (<code>mock</code>)</td>
+  <td>0,84</td>
+  <td>0,87</td>
+  <td>0,86</td>
+  <td>0,93</td>
+  <td>2 de 10</td>
+</tr>
+<tr>
+  <td>Claude <code>claude-haiku-5-5</code></td>
+  <td><em>[preencher: <code>GUARDIA_LLM_BACKEND=claude python scripts/eval_fonar.py</code>]</em></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<p>Os erros da linha de base mostram por que usar uma LLM. &quot;Gravidez&quot; disparou o indicador de violência na gestação em relatos sem violência, porque a regra não entende contexto. &quot;Ele me bate&quot; não foi reconhecido, por falta do verbo na lista. As métricas do <code>mock</code> são <strong>otimistas</strong>: as palavras-chave e os relatos foram escritos pela mesma equipe.</p>
+<h2>9. Segurança, ética e LGPD</h2>
+<ul>
+<li><strong>Minimização de dados.</strong> O relato é anonimizado <strong>antes</strong> de chegar à LLM e à auditoria. Um teste automatizado confere que CPF, telefone, e-mail e nome não aparecem no prompt nem no arquivo de auditoria.</li>
+<li><strong>Sem decisão automática.</strong> A IA sugere. A profissional aceita, ajusta ou descarta, com justificativa, e a <strong>taxa de correção humana</strong> é acompanhada.</li>
+<li><strong>Guardrail de saída.</strong> Remove doses, prescrições e afirmações diagnósticas e garante o aviso fixo ao final de todo parecer.</li>
+<li><strong>Rastreabilidade.</strong> Cada análise grava hash da entrada, versão do modelo, probabilidades, indicadores, trechos citados, consulta ao RAG, trace com tempos e configuração (sem segredos).</li>
+<li><strong>Falha segura.</strong> Sem chave de API ou com a LLM fora do ar, a aplicação continua com ML, SHAP e protocolos e informa claramente &quot;LLM indisponível&quot;. Ela nunca troca de modelo sem avisar.</li>
+<li><strong>Validação de entrada.</strong> Sinais vitais fora da faixa fisiológica são recusados com mensagem em português, antes de o modelo rodar.</li>
+</ul>
+<h2>10. Limitações e próximos passos</h2>
+<ul>
+<li><strong>Dados.</strong> 451 casos de uma única região, sem idade gestacional, paridade ou exames. O modelo demonstra o fluxo e não tem validade clínica. O próximo passo seria usar dados brasileiros (SINASC/SIH) com aprovação ética.</li>
+<li><strong>Relatos sintéticos.</strong> A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.</li>
+<li><strong>Anonimização por regras.</strong> Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.</li>
+<li><strong>Escopo do RAG.</strong> São 3 documentos. Perguntas fora deles recebem &quot;informação insuficiente&quot;.</li>
+<li><strong>Extensões planejadas.</strong> Relato por áudio (transcrição), detecção de anomalias nos sinais vitais e PII gerenciada.</li>
+</ul>
+<h2>11. Como reproduzir</h2>
+<pre><code>docker compose up -d --build        # interface em http://localhost:8501
+python scripts/train.py             # treino e métricas do ML
+python scripts/eval_rag.py          # avaliação do RAG
+python scripts/eval_fonar.py        # avaliação dos indicadores (use GUARDIA_LLM_BACKEND)
+python scripts/build_relatorio.py   # regenera figuras e este PDF
+pytest -q                           # testes automatizados (sem rede, sem LLM real)
+</code></pre>
+<p>Notebooks: <code>01_eda</code>, <code>02_modelos</code>, <code>03_shap</code>, <code>04_avaliacao_llm_rag</code>. A explicação de cada camada está em <code>docs/bastidores/</code>.</p>
+</body></html>
