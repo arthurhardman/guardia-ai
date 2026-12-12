@@ -76,3 +76,5 @@ export const CLASSE_PT: Record<Classe, string> = {
   'mid risk': 'Risco médio',
   'high risk': 'Alto risco',
 }
+
+export interface IndicadorFonar { codigo: string; pergunta: string; grave: boolean }

@@ -63,3 +63,10 @@ def test_bastidores_graph_and_config_without_secret(client):
     assert b["config"]["llm_backend"] == "mock"
     assert "anthropic_api_key\"" not in r.text
     assert b["modelo"]["model_name"]
+
+
+def test_fonar_catalog(client):
+    cat = client.get("/api/fonar").json()
+    assert len(cat) == 16
+    am = next(i for i in cat if i["codigo"] == "AMEACA_MORTE")
+    assert am["grave"] is True and am["pergunta"]

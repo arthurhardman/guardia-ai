@@ -1,5 +1,5 @@
 import type {
-  AnaliseOut, Auditoria, Bastidores, Contexto, Decisao, Exemplo, PerguntaOut, Saude, Vitals,
+  AnaliseOut, Auditoria, Bastidores, Contexto, Decisao, Exemplo, IndicadorFonar, PerguntaOut, Saude, Vitals,
 } from './types'
 
 /** Erro vindo da API (status HTTP) ou da rede (status 0 = API inacessível). */
@@ -47,4 +47,5 @@ export const api = {
   bastidores: () => chamar<Bastidores>('/bastidores'),
   saude: () => chamar<Saude>('/saude'),
   exemplos: () => chamar<Exemplo[]>('/exemplos'),
+  fonar: () => chamar<IndicadorFonar[]>('/fonar'),
 }

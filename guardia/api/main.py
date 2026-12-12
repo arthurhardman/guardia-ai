@@ -18,6 +18,7 @@ from guardia.api.schemas import (AnaliseIn, AnaliseOut, Exemplo, PerguntaIn, Per
 from guardia.audit import Decisao
 from guardia.config import Settings, get_settings
 from guardia.graph import Deps, analisar, build_graph
+from guardia.safety.fonar import FONAR_INDICADORES
 from guardia.safety.guardrails import sanitize_output
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -69,6 +70,11 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
     def exemplos():
         return [Exemplo(nome=p.stem, **json.loads(p.read_text(encoding="utf-8")))
                 for p in sorted((RAIZ / "examples").glob("*.json"))]
+
+    @app.get("/api/fonar", tags=["sistema"])
+    def fonar():
+        """Catálogo de indicadores de risco do FONAR usado pela IA (e pela decisão humana)."""
+        return [{"codigo": i.codigo, "pergunta": i.pergunta, "grave": i.grave} for i in FONAR_INDICADORES]
 
     @app.post("/api/analises", response_model=AnaliseOut, tags=["análise"])
     def criar_analise(body: AnaliseIn, request: Request):
