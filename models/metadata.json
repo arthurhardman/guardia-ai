@@ -1,0 +1,91 @@
+{
+  "model_name": "RandomForest",
+  "trained_at": "2026-12-12T17:28:50.453501+00:00",
+  "features": [
+    "Age",
+    "SystolicBP",
+    "DiastolicBP",
+    "BS",
+    "BodyTemp",
+    "HeartRate"
+  ],
+  "classes": [
+    "low risk",
+    "mid risk",
+    "high risk"
+  ],
+  "n_raw": 1014,
+  "n_unique": 452,
+  "n_invalid": 1,
+  "cv_table": [
+    {
+      "modelo": "LogisticRegression",
+      "recall_high": 0.651685393258427,
+      "f1_macro": 0.5350148841057932,
+      "accuracy": 0.5833333333333334
+    },
+    {
+      "modelo": "RandomForest",
+      "recall_high": 0.7640449438202247,
+      "f1_macro": 0.6139819845872081,
+      "accuracy": 0.6472222222222223
+    },
+    {
+      "modelo": "XGBoost",
+      "recall_high": 0.7191011235955056,
+      "f1_macro": 0.6055635154740587,
+      "accuracy": 0.6305555555555555
+    }
+  ],
+  "test_report": {
+    "low risk": {
+      "precision": 0.7884615384615384,
+      "recall": 0.8723404255319149,
+      "f1-score": 0.8282828282828283,
+      "support": 47.0
+    },
+    "mid risk": {
+      "precision": 0.3333333333333333,
+      "recall": 0.19047619047619047,
+      "f1-score": 0.24242424242424243,
+      "support": 21.0
+    },
+    "high risk": {
+      "precision": 0.7407407407407407,
+      "recall": 0.8695652173913043,
+      "f1-score": 0.8,
+      "support": 23.0
+    },
+    "accuracy": 0.7142857142857143,
+    "macro avg": {
+      "precision": 0.6208452041785375,
+      "recall": 0.6441272777998033,
+      "f1-score": 0.6235690235690236,
+      "support": 91.0
+    },
+    "weighted avg": {
+      "precision": 0.6713706521398829,
+      "recall": 0.7142857142857143,
+      "f1-score": 0.685936285936286,
+      "support": 91.0
+    }
+  },
+  "confusion": [
+    [
+      41,
+      5,
+      1
+    ],
+    [
+      11,
+      4,
+      6
+    ],
+    [
+      0,
+      3,
+      20
+    ]
+  ],
+  "recall_high_test": 0.8695652173913043
+}
