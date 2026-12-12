@@ -109,3 +109,14 @@ def test_violence_relato_retrieves_from_both_contexts(deps):
 def test_no_relato_retrieves_only_health(deps):
     st = analisar(ALTO, "", deps)
     assert {t.arquivo for t in st["trechos"]} == {"manual.pdf"}
+
+
+def test_missing_api_key_degrades_instead_of_crashing(deps, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    from guardia.llm.factory import build_components
+    s = Settings(_env_file=None, llm_backend="claude", anthropic_api_key=None)
+    deps.analyzer, deps.writer = build_components(s)
+    st = analisar(ALTO, "Ele me ameaçou.", deps)
+    assert "LLM indisponível" in st["parecer"]
+    assert any("ANTHROPIC_API_KEY" in e for e in st["erros"])
+    assert st["predicao"].classe == "high risk"

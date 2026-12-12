@@ -1,0 +1,15 @@
+.venv
+.git
+.superpowers
+chroma
+audit
+results
+notebooks
+tests
+docs
+data/raw
+data/kb/*.pdf
+models
+**/__pycache__
+*.egg-info
+.env

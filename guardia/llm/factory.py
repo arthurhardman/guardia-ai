@@ -19,8 +19,30 @@ def get_chat_model(s: Settings) -> BaseChatModel:
     raise ValueError("backend 'mock' não usa ChatModel; use build_components()")
 
 
+class LLMIndisponivel:
+    """Usado quando a LLM não pode ser criada (ex.: sem chave). Cada chamada falha com a
+    mensagem de configuração, e o grafo segue com ML + RAG ("LLM indisponível")."""
+
+    def __init__(self, motivo: str):
+        self.motivo = motivo
+        self.ultimo_prompt = ""
+
+    def analisar(self, relato_anon: str):
+        raise RuntimeError(self.motivo)
+
+    def escrever(self, ctx):
+        raise RuntimeError(self.motivo)
+
+    def responder(self, pergunta, trechos):
+        raise RuntimeError(self.motivo)
+
+
 def build_components(s: Settings) -> tuple[RelatoAnalyzer, ParecerWriter]:
     if s.llm_backend == "mock":
         return MockRelatoAnalyzer(), MockParecerWriter()
-    chat = get_chat_model(s)
+    try:
+        chat = get_chat_model(s)
+    except ValueError as e:
+        indisponivel = LLMIndisponivel(str(e))
+        return indisponivel, indisponivel
     return LLMRelatoAnalyzer(chat), LLMParecerWriter(chat)

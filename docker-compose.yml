@@ -1,0 +1,19 @@
+services:
+  guardia:
+    build: .
+    image: guardia-ai:latest
+    container_name: guardia-ai
+    env_file:
+      - path: .env       # chave e configurações (opcional: sem ele, valores padrão)
+        required: false
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data/kb:/app/data/kb:ro      # PDFs da base de conhecimento (leitura)
+      - ./models:/app/models:ro        # modelo treinado (leitura)
+      - chroma:/app/chroma             # índice vetorial (persistente, gerenciado pelo Docker)
+      - ./audit:/app/audit             # trilha de auditoria (visível no host)
+    restart: unless-stopped
+
+volumes:
+  chroma:
