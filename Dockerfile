@@ -20,6 +20,8 @@ RUN mkdir guardia && touch guardia/__init__.py \
 # 2) modelo de embeddings baixado no build (não em tempo de execução)
 ARG EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 RUN python -c "from sentence_transformers import SentenceTransformer as S; S('${EMBEDDING_MODEL}')"
+# daqui em diante o modelo vem só do cache da imagem: nenhuma consulta à internet em execução
+ENV HF_HUB_OFFLINE=1
 
 # 3) código
 COPY guardia ./guardia

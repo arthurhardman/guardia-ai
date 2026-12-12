@@ -1,4 +1,5 @@
 """RAG: ingestão de PDFs no ChromaDB e recuperação de trechos com documento e página."""
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,7 +23,24 @@ class IngestReport:
     trechos: int
 
 
+def _modelo_em_cache(nome: str) -> bool:
+    from huggingface_hub import snapshot_download
+    try:
+        snapshot_download(nome, local_files_only=True)
+        return True
+    except Exception:
+        return False
+
+
+def _preparar_hf(nome: str) -> None:
+    """Com o modelo já baixado, carrega só do cache. Sem isso, o Hugging Face consulta a
+    internet a cada carga e, numa rede lenta, a leitura fica pendurada sem timeout."""
+    if _modelo_em_cache(nome):
+        os.environ["HF_HUB_OFFLINE"] = "1"
+
+
 def _embeddings_padrao(s: Settings) -> Embeddings:
+    _preparar_hf(s.embedding_model)
     from langchain_huggingface import HuggingFaceEmbeddings
     return HuggingFaceEmbeddings(model_name=s.embedding_model,
                                  encode_kwargs={"normalize_embeddings": True})

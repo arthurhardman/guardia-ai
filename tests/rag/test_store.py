@@ -66,3 +66,22 @@ def test_filter_by_context(settings):
     # manual.pdf não está no FONTES.md → contexto "geral", entra em qualquer filtro
     sau = r.buscar("medida protetiva", contexto="saude", k=5)
     assert {t.arquivo for t in sau} == {"manual.pdf"}  # lei.pdf (seguranca) fica de fora
+
+
+def test_cached_embedding_model_loads_offline(monkeypatch, tmp_path):
+    """Modelo já no cache: nada de checagem na internet (uma rede lenta travava a análise)."""
+    from guardia.rag import store
+    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
+    monkeypatch.setattr(store, "_modelo_em_cache", lambda nome: True)
+    store._preparar_hf("qualquer/modelo")
+    import os
+    assert os.environ["HF_HUB_OFFLINE"] == "1"
+
+
+def test_missing_embedding_model_keeps_online(monkeypatch):
+    from guardia.rag import store
+    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
+    monkeypatch.setattr(store, "_modelo_em_cache", lambda nome: False)
+    store._preparar_hf("qualquer/modelo")
+    import os
+    assert "HF_HUB_OFFLINE" not in os.environ
