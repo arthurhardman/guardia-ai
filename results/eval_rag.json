@@ -1,0 +1,348 @@
+{
+  "k": 5,
+  "n": 15,
+  "sem_filtro": {
+    "hit@1": 0.8,
+    "hit@3": 0.9333333333333333,
+    "hit@5": 0.9333333333333333,
+    "detalhes": [
+      {
+        "pergunta": "Qual a definição de hipertensão arterial na gravidez?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p150:0.86",
+          "manual_gestacao_alto_risco_2022.pdf:p151:0.74",
+          "manual_gestacao_alto_risco_2022.pdf:p546:0.71",
+          "manual_gestacao_alto_risco_2022.pdf:p173:0.70",
+          "manual_gestacao_alto_risco_2022.pdf:p22:0.69"
+        ]
+      },
+      {
+        "pergunta": "Quais são os sinais de gravidade da pré-eclâmpsia?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p152:0.45",
+          "manual_gestacao_alto_risco_2022.pdf:p399:0.44",
+          "manual_gestacao_alto_risco_2022.pdf:p618:0.41",
+          "manual_gestacao_alto_risco_2022.pdf:p151:0.40",
+          "manual_gestacao_alto_risco_2022.pdf:p465:0.38"
+        ]
+      },
+      {
+        "pergunta": "Como é feito o rastreamento do diabetes gestacional?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p476:0.75",
+          "manual_gestacao_alto_risco_2022.pdf:p475:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p471:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p149:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p472:0.72"
+        ]
+      },
+      {
+        "pergunta": "Quais condições clínicas prévias indicam gestação de alto risco?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p16:0.84",
+          "manual_gestacao_alto_risco_2022.pdf:p525:0.82",
+          "manual_gestacao_alto_risco_2022.pdf:p445:0.82",
+          "manual_gestacao_alto_risco_2022.pdf:p681:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p346:0.78"
+        ]
+      },
+      {
+        "pergunta": "Quando a gestante deve ser encaminhada ao pré-natal de alto risco?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p525:0.83",
+          "manual_gestacao_alto_risco_2022.pdf:p158:0.81",
+          "manual_gestacao_alto_risco_2022.pdf:p187:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p104:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p445:0.79"
+        ]
+      },
+      {
+        "pergunta": "Como é a profilaxia da pré-eclâmpsia com ácido acetilsalicílico?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p657:0.59",
+          "manual_gestacao_alto_risco_2022.pdf:p488:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p259:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p167:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p634:0.48"
+        ]
+      },
+      {
+        "pergunta": "O que fazer em caso de sangramento na segunda metade da gestação?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p87:0.69",
+          "manual_gestacao_alto_risco_2022.pdf:p194:0.67",
+          "manual_gestacao_alto_risco_2022.pdf:p95:0.67",
+          "manual_gestacao_alto_risco_2022.pdf:p181:0.63",
+          "manual_gestacao_alto_risco_2022.pdf:p86:0.63"
+        ]
+      },
+      {
+        "pergunta": "Quem deve aplicar o Formulário Nacional de Avaliação de Risco?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p21:0.65",
+          "manual_gestacao_alto_risco_2022.pdf:p13:0.62",
+          "manual_gestacao_alto_risco_2022.pdf:p389:0.61",
+          "norma_tecnica_violencia_sexual.pdf:p19:0.60",
+          "manual_gestacao_alto_risco_2022.pdf:p575:0.60"
+        ]
+      },
+      {
+        "pergunta": "Quais perguntas o formulário faz sobre o histórico de violência?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p35:0.62",
+          "norma_tecnica_violencia_sexual.pdf:p13:0.60",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.59",
+          "norma_tecnica_violencia_sexual.pdf:p8:0.57",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.56"
+        ]
+      },
+      {
+        "pergunta": "O formulário pergunta sobre violência durante a gravidez?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p674:0.63",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p6:0.63",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.62",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p5:0.61",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p4:0.61"
+        ]
+      },
+      {
+        "pergunta": "O que considerar quando o agressor tem acesso a arma de fogo?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p4:0.54",
+          "norma_tecnica_violencia_sexual.pdf:p21:0.51",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.50",
+          "norma_tecnica_violencia_sexual.pdf:p24:0.49",
+          "norma_tecnica_violencia_sexual.pdf:p20:0.48"
+        ]
+      },
+      {
+        "pergunta": "Como avaliar a percepção de risco da própria vítima?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.65",
+          "norma_tecnica_violencia_sexual.pdf:p22:0.63",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.62",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.61",
+          "norma_tecnica_violencia_sexual.pdf:p24:0.59"
+        ]
+      },
+      {
+        "pergunta": "Como deve ser o acolhimento de uma pessoa em situação de violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p9:0.83",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.74",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.72",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.70",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.67"
+        ]
+      },
+      {
+        "pergunta": "Quais registros de informação e coleta de vestígios devem ser feitos após violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p22:0.76",
+          "norma_tecnica_violencia_sexual.pdf:p1:0.73",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.73",
+          "norma_tecnica_violencia_sexual.pdf:p36:0.72",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.71"
+        ]
+      },
+      {
+        "pergunta": "Qual o papel dos serviços de saúde na rede de atenção às pessoas em situação de violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p18:0.81",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.80",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.79",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.79",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.77"
+        ]
+      }
+    ]
+  },
+  "com_filtro_contexto": {
+    "hit@1": 0.8666666666666667,
+    "hit@3": 0.9333333333333333,
+    "hit@5": 1.0,
+    "detalhes": [
+      {
+        "pergunta": "Qual a definição de hipertensão arterial na gravidez?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p150:0.86",
+          "manual_gestacao_alto_risco_2022.pdf:p151:0.74",
+          "manual_gestacao_alto_risco_2022.pdf:p546:0.71",
+          "manual_gestacao_alto_risco_2022.pdf:p173:0.70",
+          "manual_gestacao_alto_risco_2022.pdf:p22:0.69"
+        ]
+      },
+      {
+        "pergunta": "Quais são os sinais de gravidade da pré-eclâmpsia?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p152:0.45",
+          "manual_gestacao_alto_risco_2022.pdf:p399:0.44",
+          "manual_gestacao_alto_risco_2022.pdf:p618:0.41",
+          "manual_gestacao_alto_risco_2022.pdf:p151:0.40",
+          "manual_gestacao_alto_risco_2022.pdf:p465:0.38"
+        ]
+      },
+      {
+        "pergunta": "Como é feito o rastreamento do diabetes gestacional?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p476:0.75",
+          "manual_gestacao_alto_risco_2022.pdf:p475:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p471:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p149:0.72",
+          "manual_gestacao_alto_risco_2022.pdf:p472:0.72"
+        ]
+      },
+      {
+        "pergunta": "Quais condições clínicas prévias indicam gestação de alto risco?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p16:0.84",
+          "manual_gestacao_alto_risco_2022.pdf:p525:0.82",
+          "manual_gestacao_alto_risco_2022.pdf:p445:0.82",
+          "manual_gestacao_alto_risco_2022.pdf:p681:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p346:0.78"
+        ]
+      },
+      {
+        "pergunta": "Quando a gestante deve ser encaminhada ao pré-natal de alto risco?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p525:0.83",
+          "manual_gestacao_alto_risco_2022.pdf:p158:0.81",
+          "manual_gestacao_alto_risco_2022.pdf:p187:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p104:0.79",
+          "manual_gestacao_alto_risco_2022.pdf:p445:0.79"
+        ]
+      },
+      {
+        "pergunta": "Como é a profilaxia da pré-eclâmpsia com ácido acetilsalicílico?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p657:0.59",
+          "manual_gestacao_alto_risco_2022.pdf:p488:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p259:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p167:0.49",
+          "manual_gestacao_alto_risco_2022.pdf:p634:0.48"
+        ]
+      },
+      {
+        "pergunta": "O que fazer em caso de sangramento na segunda metade da gestação?",
+        "esperado": "manual_gestacao_alto_risco_2022.pdf",
+        "top": [
+          "manual_gestacao_alto_risco_2022.pdf:p87:0.69",
+          "manual_gestacao_alto_risco_2022.pdf:p194:0.67",
+          "manual_gestacao_alto_risco_2022.pdf:p95:0.67",
+          "manual_gestacao_alto_risco_2022.pdf:p181:0.63",
+          "manual_gestacao_alto_risco_2022.pdf:p86:0.63"
+        ]
+      },
+      {
+        "pergunta": "Quem deve aplicar o Formulário Nacional de Avaliação de Risco?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p19:0.60",
+          "norma_tecnica_violencia_sexual.pdf:p19:0.58",
+          "norma_tecnica_violencia_sexual.pdf:p22:0.57",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.57",
+          "norma_tecnica_violencia_sexual.pdf:p18:0.55"
+        ]
+      },
+      {
+        "pergunta": "Quais perguntas o formulário faz sobre o histórico de violência?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p35:0.62",
+          "norma_tecnica_violencia_sexual.pdf:p13:0.60",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.59",
+          "norma_tecnica_violencia_sexual.pdf:p8:0.57",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.56"
+        ]
+      },
+      {
+        "pergunta": "O formulário pergunta sobre violência durante a gravidez?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p6:0.63",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.62",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p5:0.61",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p4:0.61",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p3:0.60"
+        ]
+      },
+      {
+        "pergunta": "O que considerar quando o agressor tem acesso a arma de fogo?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p4:0.54",
+          "norma_tecnica_violencia_sexual.pdf:p21:0.51",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.50",
+          "norma_tecnica_violencia_sexual.pdf:p24:0.49",
+          "norma_tecnica_violencia_sexual.pdf:p20:0.48"
+        ]
+      },
+      {
+        "pergunta": "Como avaliar a percepção de risco da própria vítima?",
+        "esperado": "resolucao_cnj_cnmp_5_2020_fonar.pdf",
+        "top": [
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p11:0.65",
+          "norma_tecnica_violencia_sexual.pdf:p22:0.63",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.62",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.61",
+          "norma_tecnica_violencia_sexual.pdf:p24:0.59"
+        ]
+      },
+      {
+        "pergunta": "Como deve ser o acolhimento de uma pessoa em situação de violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p9:0.83",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.74",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.72",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.70",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.67"
+        ]
+      },
+      {
+        "pergunta": "Quais registros de informação e coleta de vestígios devem ser feitos após violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p22:0.76",
+          "norma_tecnica_violencia_sexual.pdf:p1:0.73",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.73",
+          "norma_tecnica_violencia_sexual.pdf:p36:0.72",
+          "resolucao_cnj_cnmp_5_2020_fonar.pdf:p10:0.71"
+        ]
+      },
+      {
+        "pergunta": "Qual o papel dos serviços de saúde na rede de atenção às pessoas em situação de violência sexual?",
+        "esperado": "norma_tecnica_violencia_sexual.pdf",
+        "top": [
+          "norma_tecnica_violencia_sexual.pdf:p18:0.81",
+          "norma_tecnica_violencia_sexual.pdf:p17:0.80",
+          "norma_tecnica_violencia_sexual.pdf:p9:0.79",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.79",
+          "norma_tecnica_violencia_sexual.pdf:p12:0.77"
+        ]
+      }
+    ]
+  }
+}

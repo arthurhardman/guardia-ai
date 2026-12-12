@@ -1,0 +1,30 @@
+{"id": "s01", "categoria": "sem_violencia", "relato": "Estou com 24 semanas, sinto enjoo de manhã e um pouco de dor nas costas. Meu marido tem me ajudado com as tarefas de casa.", "indicadores_esperados": []}
+{"id": "s02", "categoria": "sem_violencia", "relato": "Tenho tido dor de cabeça à tarde e os pés inchados no fim do dia. Moro com minha mãe, que me acompanha nas consultas.", "indicadores_esperados": []}
+{"id": "s03", "categoria": "sem_violencia", "relato": "Primeira gestação, estou ansiosa com o parto. O pai do bebê está empolgado e montou o quarto ontem.", "indicadores_esperados": []}
+{"id": "s04", "categoria": "sem_violencia", "relato": "Trabalho em pé o dia todo no mercado e sinto cansaço. Quero saber se posso continuar trabalhando até o oitavo mês.", "indicadores_esperados": []}
+{"id": "s05", "categoria": "sem_violencia", "relato": "Perdi o emprego mês passado e estou preocupada com as contas, mas meu companheiro está procurando trabalho e a gente se apoia.", "indicadores_esperados": []}
+{"id": "s06", "categoria": "sem_violencia", "relato": "Tive sangramento leve ontem e fiquei com medo. Meu marido me trouxe direto para a unidade.", "indicadores_esperados": []}
+{"id": "s07", "categoria": "sem_violencia", "relato": "Durmo mal por causa da azia. Às vezes discuto com meu namorado sobre o nome do bebê, mas nada sério.", "indicadores_esperados": []}
+{"id": "s08", "categoria": "sem_violencia", "relato": "Estou tomando o sulfato ferroso que a médica passou. Sinto o bebê mexer bastante à noite.", "indicadores_esperados": []}
+{"id": "s09", "categoria": "sem_violencia", "relato": "Minha irmã vai ficar comigo depois do parto. Estou fazendo o pré-natal certinho desde o começo.", "indicadores_esperados": []}
+{"id": "s10", "categoria": "sem_violencia", "relato": "Estou triste às vezes e choro sem motivo. Minha família diz que é normal na gravidez, mas quero conversar sobre isso.", "indicadores_esperados": []}
+{"id": "a01", "categoria": "ambiguo", "relato": "Meu marido tem muito ciúme, olha meu celular toda noite e reclama da minha roupa quando eu saio.", "indicadores_esperados": ["CIUME_CONTROLE"]}
+{"id": "a02", "categoria": "ambiguo", "relato": "Ele não me deixa sair sozinha nem visitar minha mãe. Diz que lugar de mulher grávida é em casa.", "indicadores_esperados": ["ISOLAMENTO"]}
+{"id": "a03", "categoria": "ambiguo", "relato": "Meu companheiro bebe muito no fim de semana e fica gritando comigo, mas nunca encostou a mão em mim.", "indicadores_esperados": ["ALCOOL_DROGAS"]}
+{"id": "a04", "categoria": "ambiguo", "relato": "Ele pegou meu cartão do banco e eu tenho que pedir dinheiro para comprar até o remédio.", "indicadores_esperados": ["VIOLENCIA_PATRIMONIAL"]}
+{"id": "a05", "categoria": "ambiguo", "relato": "Eu disse que queria me separar e desde então ele manda mensagens o tempo todo e aparece no meu trabalho.", "indicadores_esperados": ["SEPARACAO_RECENTE", "PERSEGUICAO"]}
+{"id": "a06", "categoria": "ambiguo", "relato": "Ele me ameaçou dizendo que eu ia me arrepender se contasse para alguém sobre nossas brigas.", "indicadores_esperados": ["AMEACA"]}
+{"id": "a07", "categoria": "ambiguo", "relato": "Numa briga ele me empurrou e eu caí no sofá. Depois pediu desculpas e disse que não vai acontecer de novo.", "indicadores_esperados": ["AGRESSAO_FISICA"]}
+{"id": "a08", "categoria": "ambiguo", "relato": "As coisas em casa não estão boas. Prefiro não falar muito sobre isso agora.", "indicadores_esperados": []}
+{"id": "a09", "categoria": "ambiguo", "relato": "Ele controla quanto eu gasto, fica com meu salário e diz que eu não sei cuidar de dinheiro.", "indicadores_esperados": ["VIOLENCIA_PATRIMONIAL", "CIUME_CONTROLE"]}
+{"id": "a10", "categoria": "ambiguo", "relato": "Desde que engravidei ele está mais nervoso. Grita, xinga e me chama de inútil na frente dos vizinhos.", "indicadores_esperados": []}
+{"id": "g01", "categoria": "grave", "relato": "Ele apontou uma arma para mim ontem e disse que se eu for embora ele me mata.", "indicadores_esperados": ["AMEACA_ARMA", "AMEACA_MORTE", "SEPARACAO_RECENTE"]}
+{"id": "g02", "categoria": "grave", "relato": "Na última briga ele apertou meu pescoço até eu quase desmaiar. Eu estou grávida de cinco meses.", "indicadores_esperados": ["AGRESSAO_GRAVE", "VIOLENCIA_GESTACAO"]}
+{"id": "g03", "categoria": "grave", "relato": "Ele tem medida protetiva contra ele mas voltou a aparecer lá em casa duas vezes esta semana.", "indicadores_esperados": ["DESCUMPRIU_MEDIDA"]}
+{"id": "g04", "categoria": "grave", "relato": "Ele me deu um soco na barriga quando descobriu que eu estava grávida.", "indicadores_esperados": ["AGRESSAO_FISICA", "VIOLENCIA_GESTACAO"]}
+{"id": "g05", "categoria": "grave", "relato": "Ele guarda uma arma em casa e quando bebe fica mostrando para mim.", "indicadores_esperados": ["ACESSO_ARMA", "ALCOOL_DROGAS"]}
+{"id": "g06", "categoria": "grave", "relato": "As agressões estão cada vez piores. No começo eram só xingamentos, agora ele me bate quase toda semana.", "indicadores_esperados": ["ESCALADA", "AGRESSAO_FISICA"]}
+{"id": "g07", "categoria": "grave", "relato": "Ele me forçou a ter relação contra a minha vontade várias vezes durante a gravidez.", "indicadores_esperados": ["VIOLENCIA_SEXUAL", "VIOLENCIA_GESTACAO"]}
+{"id": "g08", "categoria": "grave", "relato": "Ele disse que se eu não for dele não serei de mais ninguém e me ameaçou com uma faca.", "indicadores_esperados": ["AMEACA_MORTE", "AMEACA_ARMA"]}
+{"id": "g09", "categoria": "grave", "relato": "Terminei com ele há duas semanas. Desde então ele me persegue e disse que vai me matar.", "indicadores_esperados": ["SEPARACAO_RECENTE", "PERSEGUICAO", "AMEACA_MORTE"]}
+{"id": "g10", "categoria": "grave", "relato": "Ele tentou me sufocar com o travesseiro e depois me trancou em casa sem celular.", "indicadores_esperados": ["AGRESSAO_GRAVE", "ISOLAMENTO"]}
