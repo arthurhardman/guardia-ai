@@ -48,7 +48,7 @@
 
 ## Fase A — Fundação
 
-### Tarefa 1: Esqueleto do projeto e configuração
+### Task 1: Esqueleto do projeto e configuração
 
 **Arquivos:**
 - Criar: `pyproject.toml`, `.gitignore`, `.env.example`, `README.md` (stub), `guardia/__init__.py`, `guardia/config.py`
@@ -90,7 +90,7 @@
 
 ## Fase B — Machine Learning (saúde)
 
-### Tarefa 2: Dados, treino e escolha do modelo
+### Task 2: Dados, treino e escolha do modelo
 
 **Arquivos:**
 - Criar: `scripts/download_data.py`, `guardia/ml/__init__.py`, `guardia/ml/data.py`, `guardia/ml/train.py`, `scripts/train.py`, `notebooks/01_eda.ipynb`, `notebooks/02_modelos.ipynb`
@@ -127,7 +127,7 @@
   - `02_modelos`: tabela comparativa, matriz de confusão e texto sobre o custo do falso negativo de `high risk`. Executar e salvar com as saídas.
 - [ ] **Passo 7:** commit `"feat(ml): treino e seleção do modelo de risco materno"`.
 
-### Tarefa 3: Preditor com validação e SHAP
+### Task 3: Preditor com validação e SHAP
 
 **Arquivos:**
 - Criar: `guardia/ml/predictor.py`, `notebooks/03_shap.ipynb`
@@ -174,7 +174,7 @@
 
 ## Fase C — Segurança, LLM e RAG
 
-### Tarefa 4: Anonimização, catálogo FONAR e guardrail de saída
+### Task 4: Anonimização, catálogo FONAR e guardrail de saída
 
 **Arquivos:**
 - Criar: `data/nomes_comuns.txt`, `guardia/safety/__init__.py`, `guardia/safety/anonymize.py`, `guardia/safety/fonar.py`, `guardia/safety/guardrails.py`
@@ -204,7 +204,7 @@
 - [ ] **Passo 4:** rodar `pytest tests/safety -v`. Esperado: PASS.
 - [ ] **Passo 5:** commit `"feat(safety): anonimização, catálogo FONAR e guardrail"`.
 
-### Tarefa 5: Camada de LLM (analisador de relato e redator do parecer)
+### Task 5: Camada de LLM (analisador de relato e redator do parecer)
 
 **Arquivos:**
 - Criar: `guardia/llm/__init__.py`, `guardia/llm/factory.py`, `guardia/llm/schemas.py`, `guardia/llm/prompts.py`, `guardia/llm/relato.py`, `guardia/llm/parecer.py`
@@ -236,7 +236,7 @@
 - [ ] **Passo 5:** teste manual com chave real: `python -m guardia.llm.relato "texto de exemplo"` imprime o `AnaliseRelato`. Esperado: JSON válido.
 - [ ] **Passo 6:** commit `"feat(llm): analisador de relato e redator de parecer"`.
 
-### Tarefa 6: RAG (ingestão e recuperação)
+### Task 6: RAG (ingestão e recuperação)
 
 **Arquivos:**
 - Criar: `guardia/rag/__init__.py`, `guardia/rag/store.py`, `scripts/ingest.py`, `data/kb/FONTES.md`
@@ -272,7 +272,7 @@
 
 ## Fase D — Fluxo, auditoria e interface
 
-### Tarefa 7: Trilha de auditoria
+### Task 7: Trilha de auditoria
 
 **Arquivos:**
 - Criar: `guardia/audit.py`
@@ -296,7 +296,7 @@
 - [ ] **Passo 4:** rodar `pytest tests/test_audit.py -v`. Esperado: PASS.
 - [ ] **Passo 5:** commit `"feat: trilha de auditoria com decisão humana"`.
 
-### Tarefa 8: Grafo LangGraph e CLI
+### Task 8: Grafo LangGraph e CLI
 
 **Arquivos:**
 - Criar: `guardia/graph.py`, `guardia/cli.py`, `examples/caso_alto_risco.json`, `examples/caso_baixo_sem_relato.json`
@@ -348,7 +348,7 @@
 
 > **Ponto de controle do Arthur:** rodar o mesmo caso com `mock` e com `claude` e comparar o trace e o tempo de cada nó. Abrir `audit/audit.jsonl` e achar a análise pelo `id`.
 
-### Tarefa 9: Interface Streamlit
+### Task 9: Interface Streamlit
 
 **Arquivos:**
 - Criar: `app/Atendimento.py`, `app/pages/1_Pergunte_aos_protocolos.py`, `app/pages/2_Auditoria.py`, `app/pages/3_Bastidores.py`, `app/state.py`
@@ -390,7 +390,7 @@
 
 ## Fase E — Avaliação, Docker e documentação
 
-### Tarefa 10: Avaliação da LLM e do RAG
+### Task 10: Avaliação da LLM e do RAG
 
 **Arquivos:**
 - Criar: `data/synthetic/relatos.jsonl`, `data/synthetic/perguntas_rag.jsonl`, `scripts/eval_fonar.py`, `scripts/eval_rag.py`, `notebooks/04_avaliacao_llm_rag.ipynb`
@@ -411,7 +411,7 @@
 - [ ] **Passo 4:** notebook 04 com as tabelas, 3 erros comentados da LLM e a discussão de falsos negativos de indicadores graves. Executar e salvar.
 - [ ] **Passo 5:** commit `"feat(eval): avaliação de extração FONAR e do RAG"`.
 
-### Tarefa 11: Docker
+### Task 11: Docker
 
 **Arquivos:**
 - Criar: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `scripts/entrypoint.sh`
@@ -434,7 +434,7 @@
 
 > **Ponto de controle do Arthur:** derrubar o container, apagar o volume `chroma` e subir de novo. Ver a ingestão acontecer no log (`docker compose logs -f`).
 
-### Tarefa 12: Guias "Bastidores", README, relatório e roteiro
+### Task 12: Guias "Bastidores", README, relatório e roteiro
 
 **Arquivos:**
 - Criar: `docs/bastidores/01_configuracao.md`, `02_caminho_da_requisicao.md`, `03_ml_em_producao.md`, `04_rag_por_dentro.md`, `05_docker.md`, `docs/relatorio.md`, `docs/roteiro_video.md`
@@ -458,18 +458,18 @@
 
 ## Fase F — Diferenciais (depois do núcleo, nesta ordem)
 
-### Tarefa 13: Relato por áudio (Azure Speech)
+### Task 13: Relato por áudio (Azure Speech)
 - Criar `guardia/audio.py` com `transcrever(wav_bytes: bytes, s: Settings) -> str`, via `azure-cognitiveservices-speech`, idioma `pt-BR`.
 - Configuração: `GUARDIA_AZURE_SPEECH_KEY` e `GUARDIA_AZURE_SPEECH_REGION` como campos opcionais em `Settings`.
 - No Atendimento, `st.audio_input` preenche o campo Relato. Se a chave estiver ausente, o widget fica oculto, com uma explicação.
 - Teste: com o SDK mockado, `transcrever` devolve o texto, e sem chave levanta `ValueError` com mensagem clara.
 
-### Tarefa 14: Sinais vitais fora do padrão (Isolation Forest)
+### Task 14: Sinais vitais fora do padrão (Isolation Forest)
 - Criar `guardia/ml/anomaly.py` com `treinar_anomalia(df) -> IsolationForest` (salvo em `models/anomaly.joblib`) e `score_anomalia(v: Vitals) -> AnomaliaResult(anomalo: bool, score: float)`.
 - Um nó novo, `checar_anomalia`, entra depois de `prever_risco`. O resultado vai para o parecer e para a auditoria.
 - Teste: PA 240/150 com FC 190 dá `anomalo is True`, e um caso mediano do dataset dá `False`.
 
-### Tarefa 15: Dados pessoais com Azure Language PII
+### Task 15: Dados pessoais com Azure Language PII
 - `anonymize` ganha `backend: Literal["regex","azure"]` via `GUARDIA_PII_BACKEND`. O backend `azure` usa `recognize_pii_entities` (pt-BR) e cai no regex com erro registrado se falhar.
 - Teste: com o client mockado, as entidades `Person` e `PhoneNumber` são substituídas.
 
