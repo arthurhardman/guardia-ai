@@ -55,7 +55,8 @@ class AuditLog:
         (classe diferente, indicadores diferentes ou análise descartada)."""
         evs = self.listar()
         analises = {e["id"]: e for e in evs if e["tipo"] == "analise"}
-        decisoes = [e for e in evs if e["tipo"] == "decisao"]
+        # Vale a última decisão registrada para cada análise.
+        decisoes = list({e["analise_id"]: e for e in evs if e["tipo"] == "decisao"}.values())
         if not decisoes:
             return 0.0
         corrigidas = 0

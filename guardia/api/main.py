@@ -13,10 +13,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from guardia.api.schemas import AnaliseIn, AnaliseOut, Exemplo, Prompts, Saude, TrechoOut
+from guardia.api.schemas import (AnaliseIn, AnaliseOut, Exemplo, PerguntaIn, PerguntaOut, Prompts, Saude,
+                                 TrechoOut)
 from guardia.audit import Decisao
 from guardia.config import Settings, get_settings
-from guardia.graph import Deps, analisar
+from guardia.graph import Deps, analisar, build_graph
+from guardia.safety.guardrails import sanitize_output
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -105,6 +107,44 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
         _buscar(d, analise_id)
         d.audit.registrar_decisao(analise_id, body)
         return {"ok": True}
+
+    @app.post("/api/protocolos/perguntar", response_model=PerguntaOut, tags=["protocolos"])
+    def perguntar(body: PerguntaIn, request: Request):
+        d = _deps(request)
+        if d.retriever.vazio():
+            return PerguntaOut(resposta="", trechos=[],
+                               erro="Base de protocolos não carregada. Rode scripts/ingest.py.")
+        trechos = d.retriever.buscar(body.pergunta, contexto=None if body.contexto == "todos" else body.contexto)
+        saida = [TrechoOut.de(t) for t in trechos]
+        try:
+            with request.app.state.lock:
+                resposta = sanitize_output(d.writer.responder(body.pergunta, trechos)).texto
+        except Exception as e:  # LLM fora do ar: devolve os trechos mesmo assim
+            return PerguntaOut(resposta="", trechos=saida, erro=f"LLM indisponível: {e}")
+        return PerguntaOut(resposta=resposta, trechos=saida)
+
+    @app.get("/api/auditoria", tags=["auditoria"])
+    def auditoria(request: Request):
+        d = _deps(request)
+        evs = d.audit.listar()
+        analises = [e for e in evs if e["tipo"] == "analise"]
+        decisoes = {e["analise_id"]: e for e in evs if e["tipo"] == "decisao"}  # a última vence
+        itens = [{"id": a["id"], "ts": a["ts"], "classe_sugerida": a["classe_sugerida"],
+                  "indicadores_sugeridos": a["indicadores_sugeridos"], "prioridade": a.get("prioridade", False),
+                  "decisao": ({k: decisoes[a["id"]][k] for k in ("acao", "classe_final", "profissional", "ts")}
+                              if a["id"] in decisoes else None)}
+                 for a in reversed(analises)]
+        return {"total": len(analises), "com_decisao": len(decisoes),
+                "taxa_correcao": d.audit.taxa_correcao(), "itens": itens}
+
+    @app.get("/api/bastidores", tags=["sistema"])
+    def bastidores(request: Request):
+        d = _deps(request)
+        g = build_graph(d).get_graph()
+        meta = Path(d.settings.model_path).parent / "metadata.json"
+        return {"arestas": [{"origem": e.source, "destino": e.target, "condicional": e.conditional} for e in g.edges],
+                "mermaid": g.draw_mermaid(), "config": d.settings.public_dict(),
+                "modelo": json.loads(meta.read_text()) if meta.exists() else None}
 
     return app
 
