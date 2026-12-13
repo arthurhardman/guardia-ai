@@ -11,8 +11,9 @@ def get_chat_model(s: Settings) -> BaseChatModel:
         if s.anthropic_api_key is None:
             raise ValueError("GUARDIA_LLM_BACKEND=claude exige ANTHROPIC_API_KEY no .env")
         from langchain_anthropic import ChatAnthropic
-        return ChatAnthropic(model=s.llm_model, temperature=s.llm_temperature,
-                             api_key=s.anthropic_api_key, max_tokens=1500, timeout=60)
+        # Sem `temperature`: os modelos Claude atuais recusam esse parâmetro (erro 400).
+        return ChatAnthropic(model=s.llm_model, api_key=s.anthropic_api_key,
+                             max_tokens=1500, timeout=60)
     if s.llm_backend == "ollama":
         from langchain_ollama import ChatOllama
         return ChatOllama(model=s.ollama_model, temperature=s.llm_temperature)

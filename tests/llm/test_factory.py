@@ -22,3 +22,11 @@ def test_claude_without_key_fails_clearly():
 def test_mock_components():
     a, w = build_components(Settings(_env_file=None, llm_backend="mock"))
     assert isinstance(a, MockRelatoAnalyzer) and isinstance(w, MockParecerWriter)
+
+
+def test_claude_request_has_no_temperature():
+    # O claude-haiku-5-5 recusa `temperature` (erro 400); o pedido não pode enviá-la.
+    from langchain_core.messages import HumanMessage
+    chat = get_chat_model(Settings(_env_file=None, anthropic_api_key="sk-test", llm_temperature=0.2))
+    payload = chat._get_request_payload([HumanMessage("oi")])
+    assert "temperature" not in str(payload)
