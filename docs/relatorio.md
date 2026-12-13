@@ -114,9 +114,11 @@ Comparamos os indicadores extraídos com os rótulos dos 30 relatos sintéticos.
 | Extrator | Precisão | Recall | F1 | Recall graves | Alarmes em relatos sem violência |
 |---|---|---|---|---|---|
 | Linha de base por palavras-chave (`mock`) | 0,84 | 0,87 | 0,86 | 0,93 | 2 de 10 |
-| Claude `claude-haiku-5-5` | _[preencher: `GUARDIA_LLM_BACKEND=claude python scripts/eval_fonar.py`]_ | | | | |
+| Claude `claude-haiku-5-5` | 0,84 | **1,00** | **0,91** | **1,00** | 1 de 10 |
 
 Os erros da linha de base mostram por que usar uma LLM. "Gravidez" disparou o indicador de violência na gestação em relatos sem violência, porque a regra não entende contexto. "Ele me bate" não foi reconhecido, por falta do verbo na lista. As métricas do `mock` são **otimistas**: as palavras-chave e os relatos foram escritos pela mesma equipe.
+
+O Claude encontrou todos os indicadores esperados, inclusive todos os graves (recall 1,00), em 36,6 s para os 30 relatos. A precisão ficou igual à da linha de base, mas por outro motivo: o Claude erra por excesso, não por falta. Ele marcou indicadores a mais em 5 relatos, e `AMEACA` foi o mais frequente (3 vezes). Um exemplo é "bebe muito e fica gritando comigo", que recebeu `AMEACA`. O único alarme num relato rotulado sem violência é discutível: o relato descreve gritos, xingamentos e humilhação na frente dos vizinhos. Para triagem, errar por excesso é o lado certo, porque a profissional confirma ou descarta cada indicador na decisão. Resultado completo em `results/eval_fonar_claude.json`.
 
 ## 9. Segurança, ética e LGPD
 

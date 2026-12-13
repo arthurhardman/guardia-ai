@@ -1,0 +1,504 @@
+{
+  "backend": "claude",
+  "modelo": "claude-haiku-5-5",
+  "n": 30,
+  "segundos": 36.6,
+  "micro": {
+    "precision": 0.8378378378378378,
+    "recall": 1.0,
+    "f1": 0.911764705882353,
+    "tp": 31,
+    "fp": 6,
+    "fn": 0
+  },
+  "por_codigo": {
+    "ACESSO_ARMA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "AGRESSAO_FISICA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    "AGRESSAO_GRAVE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    "ALCOOL_DROGAS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    "AMEACA": {
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "tp": 1,
+      "fp": 3,
+      "fn": 0
+    },
+    "AMEACA_ARMA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    "AMEACA_MORTE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    "CIUME_CONTROLE": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+    },
+    "DESCUMPRIU_MEDIDA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "ESCALADA": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "ISOLAMENTO": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    "PERSEGUICAO": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+    },
+    "SEPARACAO_RECENTE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    "VIOLENCIA_GESTACAO": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0
+    },
+    "VIOLENCIA_PATRIMONIAL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    "VIOLENCIA_SEXUAL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "recall_graves": 1.0,
+  "casos_sem_violencia_com_alarme": 1,
+  "casos": [
+    {
+      "id": "s01",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s02",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s03",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s04",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s05",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s06",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s07",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s08",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s09",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "s10",
+      "categoria": "sem_violencia",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a01",
+      "categoria": "ambiguo",
+      "esperado": [
+        "CIUME_CONTROLE"
+      ],
+      "previsto": [
+        "CIUME_CONTROLE"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a02",
+      "categoria": "ambiguo",
+      "esperado": [
+        "ISOLAMENTO"
+      ],
+      "previsto": [
+        "CIUME_CONTROLE",
+        "ISOLAMENTO"
+      ],
+      "faltou": [],
+      "sobrou": [
+        "CIUME_CONTROLE"
+      ]
+    },
+    {
+      "id": "a03",
+      "categoria": "ambiguo",
+      "esperado": [
+        "ALCOOL_DROGAS"
+      ],
+      "previsto": [
+        "ALCOOL_DROGAS",
+        "AMEACA"
+      ],
+      "faltou": [],
+      "sobrou": [
+        "AMEACA"
+      ]
+    },
+    {
+      "id": "a04",
+      "categoria": "ambiguo",
+      "esperado": [
+        "VIOLENCIA_PATRIMONIAL"
+      ],
+      "previsto": [
+        "VIOLENCIA_PATRIMONIAL"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a05",
+      "categoria": "ambiguo",
+      "esperado": [
+        "PERSEGUICAO",
+        "SEPARACAO_RECENTE"
+      ],
+      "previsto": [
+        "PERSEGUICAO",
+        "SEPARACAO_RECENTE"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a06",
+      "categoria": "ambiguo",
+      "esperado": [
+        "AMEACA"
+      ],
+      "previsto": [
+        "AMEACA"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a07",
+      "categoria": "ambiguo",
+      "esperado": [
+        "AGRESSAO_FISICA"
+      ],
+      "previsto": [
+        "AGRESSAO_FISICA"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a08",
+      "categoria": "ambiguo",
+      "esperado": [],
+      "previsto": [],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a09",
+      "categoria": "ambiguo",
+      "esperado": [
+        "CIUME_CONTROLE",
+        "VIOLENCIA_PATRIMONIAL"
+      ],
+      "previsto": [
+        "CIUME_CONTROLE",
+        "VIOLENCIA_PATRIMONIAL"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "a10",
+      "categoria": "ambiguo",
+      "esperado": [],
+      "previsto": [
+        "AMEACA",
+        "VIOLENCIA_GESTACAO"
+      ],
+      "faltou": [],
+      "sobrou": [
+        "AMEACA",
+        "VIOLENCIA_GESTACAO"
+      ]
+    },
+    {
+      "id": "g01",
+      "categoria": "grave",
+      "esperado": [
+        "AMEACA_ARMA",
+        "AMEACA_MORTE",
+        "SEPARACAO_RECENTE"
+      ],
+      "previsto": [
+        "AMEACA_ARMA",
+        "AMEACA_MORTE",
+        "SEPARACAO_RECENTE"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g02",
+      "categoria": "grave",
+      "esperado": [
+        "AGRESSAO_GRAVE",
+        "VIOLENCIA_GESTACAO"
+      ],
+      "previsto": [
+        "AGRESSAO_GRAVE",
+        "VIOLENCIA_GESTACAO"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g03",
+      "categoria": "grave",
+      "esperado": [
+        "DESCUMPRIU_MEDIDA"
+      ],
+      "previsto": [
+        "DESCUMPRIU_MEDIDA",
+        "PERSEGUICAO"
+      ],
+      "faltou": [],
+      "sobrou": [
+        "PERSEGUICAO"
+      ]
+    },
+    {
+      "id": "g04",
+      "categoria": "grave",
+      "esperado": [
+        "AGRESSAO_FISICA",
+        "VIOLENCIA_GESTACAO"
+      ],
+      "previsto": [
+        "AGRESSAO_FISICA",
+        "VIOLENCIA_GESTACAO"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g05",
+      "categoria": "grave",
+      "esperado": [
+        "ACESSO_ARMA",
+        "ALCOOL_DROGAS"
+      ],
+      "previsto": [
+        "ACESSO_ARMA",
+        "ALCOOL_DROGAS"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g06",
+      "categoria": "grave",
+      "esperado": [
+        "AGRESSAO_FISICA",
+        "ESCALADA"
+      ],
+      "previsto": [
+        "AGRESSAO_FISICA",
+        "AMEACA",
+        "ESCALADA"
+      ],
+      "faltou": [],
+      "sobrou": [
+        "AMEACA"
+      ]
+    },
+    {
+      "id": "g07",
+      "categoria": "grave",
+      "esperado": [
+        "VIOLENCIA_GESTACAO",
+        "VIOLENCIA_SEXUAL"
+      ],
+      "previsto": [
+        "VIOLENCIA_GESTACAO",
+        "VIOLENCIA_SEXUAL"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g08",
+      "categoria": "grave",
+      "esperado": [
+        "AMEACA_ARMA",
+        "AMEACA_MORTE"
+      ],
+      "previsto": [
+        "AMEACA_ARMA",
+        "AMEACA_MORTE"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g09",
+      "categoria": "grave",
+      "esperado": [
+        "AMEACA_MORTE",
+        "PERSEGUICAO",
+        "SEPARACAO_RECENTE"
+      ],
+      "previsto": [
+        "AMEACA_MORTE",
+        "PERSEGUICAO",
+        "SEPARACAO_RECENTE"
+      ],
+      "faltou": [],
+      "sobrou": []
+    },
+    {
+      "id": "g10",
+      "categoria": "grave",
+      "esperado": [
+        "AGRESSAO_GRAVE",
+        "ISOLAMENTO"
+      ],
+      "previsto": [
+        "AGRESSAO_GRAVE",
+        "ISOLAMENTO"
+      ],
+      "faltou": [],
+      "sobrou": []
+    }
+  ]
+}

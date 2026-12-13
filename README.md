@@ -94,7 +94,7 @@ A lista completa, comentada, está em `.env.example`.
 
 No teste (91 casos), o Random Forest teve recall de alto risco 0,87 e F1 macro 0,62. A aplicação usa um **limiar de 0,35** sobre P(alto risco), que eleva o recall de alto risco no teste para **0,91** (precisão 0,72): errar um alto risco custa mais do que um alarme a mais.
 
-**Indicadores de violência.** 30 relatos sintéticos rotulados. A linha de base por palavras-chave (backend `mock`) teve F1 0,86 e **recall dos indicadores graves 0,93**. Os números do Claude saem de `GUARDIA_LLM_BACKEND=claude python scripts/eval_fonar.py`.
+**Indicadores de violência.** 30 relatos sintéticos rotulados. A linha de base por palavras-chave (backend `mock`) teve F1 0,86 e **recall dos indicadores graves 0,93**. O Claude (`claude-haiku-5-5`) teve F1 0,91 e **recall dos graves 1,00**: errou por excesso, nunca deixou passar um indicador esperado. Para repetir: `GUARDIA_LLM_BACKEND=claude python scripts/eval_fonar.py`.
 
 **RAG.** 15 perguntas, k=5. Com filtro de contexto: hit@1 0,87 e **hit@5 1,00**.
 

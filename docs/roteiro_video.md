@@ -31,5 +31,5 @@
 | Erros de alto risco no teste | 0 viraram "baixo"; 3 viraram "médio" |
 | SHAP, alto risco | glicemia > PA sistólica > temperatura |
 | RAG | 3 PDFs, 1.787 trechos · hit@1 0,87 · hit@5 1,00 (com filtro) |
-| FONAR, baseline mock | F1 0,86 · recall graves 0,93 · Claude: _[preencher]_ |
+| FONAR, baseline mock | F1 0,86 · recall graves 0,93 · Claude: F1 0,91 · recall graves 1,00 |
 | Indicadores FONAR | 16, sendo 8 graves |
