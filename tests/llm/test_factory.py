@@ -30,3 +30,11 @@ def test_claude_request_has_no_temperature():
     chat = get_chat_model(Settings(_env_file=None, anthropic_api_key="sk-test", llm_temperature=0.2))
     payload = chat._get_request_payload([HumanMessage("oi")])
     assert "temperature" not in str(payload)
+
+
+def test_claude_request_disables_extended_thinking():
+    # Com o raciocínio ligado, o haiku gastava os 1500 tokens pensando e o parecer saía vazio.
+    from langchain_core.messages import HumanMessage
+    chat = get_chat_model(Settings(_env_file=None, anthropic_api_key="sk-test"))
+    payload = chat._get_request_payload([HumanMessage("oi")])
+    assert payload.get("thinking") == {"type": "disabled"}

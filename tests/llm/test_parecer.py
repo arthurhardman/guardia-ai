@@ -25,3 +25,19 @@ def test_mock_answer_question_cites_sources():
 def test_answer_without_sources_says_insufficient():
     out = MockParecerWriter().responder("Quando encaminhar?", [])
     assert "informação insuficiente" in out.lower()
+
+
+def test_llm_reply_without_text_is_an_error():
+    # Resposta só com bloco de raciocínio (limite de tokens estourado) não pode virar parecer em branco.
+    import pytest
+    from langchain_core.messages import AIMessage
+    from guardia.llm.parecer import LLMParecerWriter
+
+    class SoRaciocinio:
+        def invoke(self, _msgs):
+            return AIMessage(content=[{"type": "thinking", "thinking": "...", "signature": "x"}],
+                             response_metadata={"stop_reason": "max_tokens"})
+
+    ctx = ParecerContexto(predicao=PRED, analise=None, trechos=TRECHOS, prioridade=True)
+    with pytest.raises(RuntimeError, match="sem texto"):
+        LLMParecerWriter(SoRaciocinio()).escrever(ctx)

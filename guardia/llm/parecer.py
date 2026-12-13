@@ -35,8 +35,12 @@ class LLMParecerWriter:
     def _call(self, system: str, user: str) -> str:
         self.ultimo_prompt = f"{system}\n\n{user}"
         out = self._chat.invoke([SystemMessage(system), HumanMessage(user)])
-        return out.content if isinstance(out.content, str) else "".join(
+        texto = out.content if isinstance(out.content, str) else "".join(
             b.get("text", "") for b in out.content if isinstance(b, dict))
+        if not texto.strip():
+            motivo = out.response_metadata.get("stop_reason", "desconhecido")
+            raise RuntimeError(f"LLM respondeu sem texto (motivo: {motivo})")
+        return texto
 
     def escrever(self, ctx: ParecerContexto) -> str:
         return self._call(PARECER_SYSTEM, formatar_contexto_parecer(ctx))
