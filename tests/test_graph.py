@@ -143,3 +143,15 @@ def test_sem_detector_analise_segue(deps):
     assert st["erros"] == []
     item = next(t for t in st["trace"] if t["no"] == "checar_anomalia")
     assert "não treinado" in item["saida_resumo"]
+
+
+def test_anonimizar_usa_azure_e_registra_falha(deps):
+    import httpx
+    from guardia.safety.pii_azure import AzurePII
+    deps.pii = AzurePII("https://x.cognitiveservices.azure.com/", "k",
+                        transport=httpx.MockTransport(lambda req: httpx.Response(401)))
+    st = analisar(BAIXO, "Meu marido Carlos me ameaçou.", deps)
+    assert any(e.startswith("anonimizar: Azure indisponível") for e in st["erros"])
+    assert "Carlos" not in st["relato_anon"]
+    item = next(t for t in st["trace"] if t["no"] == "anonimizar")
+    assert "regras" in item["saida_resumo"]

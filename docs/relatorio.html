@@ -232,12 +232,17 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <li><strong>Rastreabilidade.</strong> Cada análise grava hash da entrada, versão do modelo, probabilidades, indicadores, trechos citados, consulta ao RAG, trace com tempos e configuração (sem segredos).</li>
 <li><strong>Falha segura.</strong> Sem chave de API ou com a LLM fora do ar, a aplicação continua com ML, SHAP e protocolos e informa claramente &quot;LLM indisponível&quot;. Ela nunca troca de modelo sem avisar.</li>
 <li><strong>Validação de entrada.</strong> Sinais vitais fora da faixa fisiológica são recusados com mensagem em português, antes de o modelo rodar.</li>
+<li><strong>Anonimização com Azure Language (opcional).</strong> Com <code>GUARDIA_PII_BACKEND=azure</code>, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: &quot;ontem&quot; e &quot;semana passada&quot; importam para a análise.<ul>
+<li><strong>A troca de privacidade.</strong> Com essa opção, o relato <strong>bruto</strong> sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.</li>
+<li><strong>Se o Azure falhar</strong> (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.</li>
+</ul>
+</li>
 </ul>
 <h2>10. Limitações e próximos passos</h2>
 <ul>
 <li><strong>Dados.</strong> 451 casos de uma única região, sem idade gestacional, paridade ou exames. O modelo demonstra o fluxo e não tem validade clínica. O próximo passo seria usar dados brasileiros (SINASC/SIH) com aprovação ética.</li>
 <li><strong>Relatos sintéticos.</strong> A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.</li>
-<li><strong>Anonimização por regras.</strong> Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.</li>
+<li><strong>Anonimização por regras.</strong> Pode deixar escapar nomes incomuns. O Azure Language reduz esse risco (seção 9), ao custo de enviar o relato bruto a um serviço externo.</li>
 <li><strong>Escopo do RAG.</strong> São 3 documentos. Perguntas fora deles recebem &quot;informação insuficiente&quot;.</li>
 <li><strong>Faixas estreitas do dataset.</strong> Valores clinicamente normais, como temperatura de 36,5 °C, FC de 95 bpm ou glicemia de 4,8 mmol/L, ficam fora do que o modelo viu. A aplicação avisa (seção 5), mas o remédio é mais dado.</li>
 </ul>

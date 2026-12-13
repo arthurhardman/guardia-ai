@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     # Detector de sinais vitais fora do padrão do treino (gerado por scripts/train.py)
     anomaly_path: Path = Path("models/anomaly.joblib")
 
+    # Azure (opcional). PII: "regex" (só regras locais) ou "azure" (Azure Language + regras).
+    pii_backend: Literal["regex", "azure"] = "regex"
+    azure_language_endpoint: str | None = None
+    azure_language_key: SecretStr | None = None
+    # Transcrição do relato por áudio (Azure Speech). Sem chave, o botão de gravar não aparece.
+    azure_speech_key: SecretStr | None = None
+    azure_speech_region: str | None = None
+
     # Auditoria e logs
     audit_path: Path = Path("audit/audit.jsonl")
     log_level: str = "INFO"
@@ -49,8 +57,10 @@ class Settings(BaseSettings):
 
     def public_dict(self) -> dict:
         """Configuração em uso, sem segredos (aba Bastidores e auditoria)."""
-        data = self.model_dump(mode="json", exclude={"anthropic_api_key"})
-        data["anthropic_api_key_definida"] = self.anthropic_api_key is not None
+        segredos = {"anthropic_api_key", "azure_language_key", "azure_speech_key"}
+        data = self.model_dump(mode="json", exclude=segredos)
+        for k in segredos:
+            data[f"{k}_definida"] = getattr(self, k) is not None
         return data
 
 

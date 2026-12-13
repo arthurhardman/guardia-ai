@@ -139,12 +139,15 @@ O Claude encontrou todos os indicadores esperados, inclusive todos os graves (re
 - **Rastreabilidade.** Cada análise grava hash da entrada, versão do modelo, probabilidades, indicadores, trechos citados, consulta ao RAG, trace com tempos e configuração (sem segredos).
 - **Falha segura.** Sem chave de API ou com a LLM fora do ar, a aplicação continua com ML, SHAP e protocolos e informa claramente "LLM indisponível". Ela nunca troca de modelo sem avisar.
 - **Validação de entrada.** Sinais vitais fora da faixa fisiológica são recusados com mensagem em português, antes de o modelo rodar.
+- **Anonimização com Azure Language (opcional).** Com `GUARDIA_PII_BACKEND=azure`, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: "ontem" e "semana passada" importam para a análise.
+  - **A troca de privacidade.** Com essa opção, o relato **bruto** sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.
+  - **Se o Azure falhar** (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.
 
 ## 10. Limitações e próximos passos
 
 - **Dados.** 451 casos de uma única região, sem idade gestacional, paridade ou exames. O modelo demonstra o fluxo e não tem validade clínica. O próximo passo seria usar dados brasileiros (SINASC/SIH) com aprovação ética.
 - **Relatos sintéticos.** A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.
-- **Anonimização por regras.** Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.
+- **Anonimização por regras.** Pode deixar escapar nomes incomuns. O Azure Language reduz esse risco (seção 9), ao custo de enviar o relato bruto a um serviço externo.
 - **Escopo do RAG.** São 3 documentos. Perguntas fora deles recebem "informação insuficiente".
 - **Faixas estreitas do dataset.** Valores clinicamente normais, como temperatura de 36,5 °C, FC de 95 bpm ou glicemia de 4,8 mmol/L, ficam fora do que o modelo viu. A aplicação avisa (seção 5), mas o remédio é mais dado.
 

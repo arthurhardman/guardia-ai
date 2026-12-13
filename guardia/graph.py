@@ -27,7 +27,7 @@ from guardia.llm.schemas import AnaliseRelato, Trecho
 from guardia.ml.anomaly import AnomaliaResult, AnomalyDetector
 from guardia.ml.predictor import RiskPrediction, RiskPredictor, Vitals
 from guardia.rag.store import Retriever
-from guardia.safety.anonymize import anonymize
+from guardia.safety.pii_azure import AzurePII, anonimizar_relato, build_pii
 from guardia.safety.fonar import por_codigo
 from guardia.safety.guardrails import AVISO, sanitize_output
 
@@ -69,6 +69,7 @@ class Deps:
     audit: AuditLog
     settings: Settings
     anomalia: AnomalyDetector | None = None  # sem o artefato, a análise segue sem esse sinal
+    pii: AzurePII | None = None  # None = só regras locais (GUARDIA_PII_BACKEND=regex)
 
     @classmethod
     def from_settings(cls, s: Settings) -> "Deps":
@@ -76,7 +77,7 @@ class Deps:
         anomalia = AnomalyDetector.load(s.anomaly_path) if Path(s.anomaly_path).exists() else None
         return cls(predictor=RiskPredictor.load(s.model_path, s.high_risk_threshold),
                    analyzer=analyzer, retriever=Retriever(s), writer=writer,
-                   audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia)
+                   audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia, pii=build_pii(s))
 
 
 def _no(nome: str, fn: Callable[[GuardiaState], tuple[dict, str, str]]):
@@ -96,10 +97,13 @@ def _tem_relato(state: GuardiaState) -> bool:
 
 def build_graph(deps: Deps):
     def anonimizar(st):
-        r = anonymize(st.get("relato", "") or "")
-        return ({"relato_anon": r.texto, "anon_contagem": r.contagem},
-                f"{len(st.get('relato', '') or '')} caracteres",
-                f"substituições: {r.contagem or 'nenhuma'}")
+        r, erro = anonimizar_relato(st.get("relato", "") or "", deps.pii)
+        backend = "azure+regras" if deps.pii and not erro else "regras"
+        update = {"relato_anon": r.texto, "anon_contagem": r.contagem}
+        if erro:
+            update["erros"] = [f"anonimizar: {erro}"]
+        return (update, f"{len(st.get('relato', '') or '')} caracteres",
+                f"backend {backend} — substituições: {r.contagem or 'nenhuma'}")
 
     def prever_risco(st):
         p = deps.predictor.predict(st["vitals"])

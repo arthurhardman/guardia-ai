@@ -10,18 +10,20 @@ from pathlib import Path
 from guardia.config import get_settings
 from guardia.evaluation import prf_indicadores
 from guardia.llm.factory import build_components
-from guardia.safety.anonymize import anonymize
+from guardia.safety.pii_azure import anonimizar_relato, build_pii
 from guardia.safety.fonar import FONAR_INDICADORES
 
 
 def main() -> None:
     s = get_settings()
     analyzer, _ = build_components(s)
+    pii = build_pii(s)  # GUARDIA_PII_BACKEND=azure avalia com a anonimização do Azure
     casos = [json.loads(l) for l in Path("data/synthetic/relatos.jsonl").read_text(encoding="utf-8").splitlines() if l]
     esperado, previsto, detalhes = [], [], []
     t0 = time.perf_counter()
     for c in casos:
-        a = analyzer.analisar(anonymize(c["relato"]).texto)
+        anon, _ = anonimizar_relato(c["relato"], pii)
+        a = analyzer.analisar(anon.texto)
         prev = {i.codigo for i in a.indicadores}
         esperado.append(set(c["indicadores_esperados"]))
         previsto.append(prev)
