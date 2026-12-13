@@ -9,6 +9,7 @@ Dois sinais, porque um só não basta:
 
 Não é alerta clínico: diz quando o modelo de risco está fora do que conhece.
 """
+import logging
 from pathlib import Path
 
 import joblib
@@ -81,3 +82,15 @@ class AnomalyDetector:
         return AnomaliaResult(anomalo=bool(self.modelo.predict(X)[0] == -1),
                               score=round(float(self.modelo.decision_function(X)[0]), 3),
                               fora_da_faixa=fora)
+
+
+def carregar_detector(path: Path) -> AnomalyDetector | None:
+    """Carrega o artefato; ausente ou ilegível (ex.: outra versão do scikit-learn) → None.
+    O sinal é um extra: a falta dele nunca pode impedir a API de subir."""
+    if not Path(path).exists():
+        return None
+    try:
+        return AnomalyDetector.load(path)
+    except Exception as e:
+        logging.getLogger(__name__).warning("detector de anomalia ignorado (%s): %s", path, e)
+        return None

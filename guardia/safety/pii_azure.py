@@ -28,22 +28,25 @@ class AzurePII:
     def mascarar(self, texto: str) -> AnonResult:
         """Só a parte do Azure. Levanta exceção em qualquer falha."""
         corpo = {"kind": "PiiEntityRecognition",
-                 "parameters": {"modelVersion": "latest", "piiCategories": list(CATEGORIAS)},
+                 # stringIndexType é parâmetro da TAREFA (no corpo): offsets em code points, iguais
+                 # aos índices de str do Python. Na URL ele é ignorado e o padrão vira grafemas.
+                 "parameters": {"modelVersion": "latest", "piiCategories": list(CATEGORIAS),
+                                "stringIndexType": "UnicodeCodePoint"},
                  "analysisInput": {"documents": [{"id": "1", "language": "pt", "text": texto}]}}
-        # UnicodeCodePoint: offsets em code points, iguais aos índices de str do Python
-        # (o padrão do Azure é UTF-16, que desloca tudo depois de um emoji).
-        r = self._client.post(self._url, json=corpo,
-                              params={"api-version": API_VERSION, "stringIndexType": "UnicodeCodePoint"})
+        r = self._client.post(self._url, json=corpo, params={"api-version": API_VERSION})
         r.raise_for_status()
         res = r.json()["results"]
         if res.get("errors") or not res.get("documents"):
             raise RuntimeError("documento recusado pelo Azure")
-        entidades = sorted(res["documents"][0]["entities"], key=lambda e: e["offset"], reverse=True)
+        entidades = [e for e in res["documents"][0]["entities"] if e["category"] in CATEGORIAS]
+        original = texto
+        for e in entidades:  # o trecho apontado tem de ser o próprio dado; senão cortaríamos um nome pela metade
+            if original[e["offset"]: e["offset"] + e["length"]] != e["text"]:
+                raise RuntimeError("offsets do Azure não batem com o texto")
+        entidades.sort(key=lambda e: e["offset"], reverse=True)
         cont: Counter = Counter()
         for e in entidades:  # do fim para o começo: trocar não desloca os offsets seguintes
-            rotulo = CATEGORIAS.get(e["category"])
-            if rotulo is None:
-                continue
+            rotulo = CATEGORIAS[e["category"]]
             texto = texto[: e["offset"]] + f"[{rotulo}]" + texto[e["offset"] + e["length"]:]
             cont[rotulo] += 1
         return AnonResult(texto=texto, contagem=dict(cont))

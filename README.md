@@ -40,7 +40,7 @@ flowchart TD
 | Protocolos | ChromaDB + embeddings multilíngues locais | `guardia/rag/` |
 | Segurança | anonimização (regras ou Azure Language), guardrail de saída, catálogo FONAR | `guardia/safety/` |
 | Fora do padrão | Isolation Forest + faixas do treino | `guardia/ml/anomaly.py` |
-| Relato por áudio | Azure Speech (REST, até 60 s; o áudio não é guardado) | `guardia/audio.py`, `web/src/audio/` |
+| Relato por áudio | Azure Speech (REST, até 55 s por gravação; o áudio não é guardado) | `guardia/audio.py`, `web/src/audio/` |
 | Auditoria | JSONL só de acréscimo + taxa de correção humana | `guardia/audit.py` |
 | API | FastAPI (`/api/...`, documentação em `/api/docs`) | `guardia/api/` |
 | Interface | React + Vite + Tailwind: Atendimento, Protocolos, Auditoria, Bastidores | `web/` |

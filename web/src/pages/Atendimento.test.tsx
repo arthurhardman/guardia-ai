@@ -160,3 +160,44 @@ test('erro de transcrição não apaga o relato', async () => {
   expect(await screen.findByText(/Não entendi o áudio/)).toBeInTheDocument()
   expect(screen.getByLabelText('Relato da paciente')).toHaveValue('Começo.')
 })
+
+describe('gravador', () => {
+  const comTranscricao = () =>
+    m.saude.mockResolvedValue({ status: 'ok', llm_backend: 'mock', trechos_indice: 10, transcricao: true })
+  const pendente = () => {
+    let resolver!: (c: unknown) => void
+    const p = new Promise((ok) => { resolver = ok })
+    return { p, resolver }
+  }
+
+  test('duplo clique enquanto o navegador pede o microfone abre uma gravação só', async () => {
+    const { gravarAudio } = await import('../audio/gravador')
+    const g = vi.mocked(gravarAudio)
+    const d = pendente()
+    g.mockReturnValueOnce(d.p as never)
+    comTranscricao()
+    const u = userEvent.setup()
+    renderApp(<Atendimento />)
+    const botao = await screen.findByRole('button', { name: /Gravar relato/ })
+    await u.click(botao)
+    await u.click(botao).catch(() => {})
+    expect(g).toHaveBeenCalledTimes(1)
+    expect(g).toHaveBeenCalledWith(55, expect.any(Function))
+  })
+
+  test('sair da tela antes da permissão libera o microfone e não envia nada', async () => {
+    const { gravarAudio } = await import('../audio/gravador')
+    const g = vi.mocked(gravarAudio)
+    const d = pendente()
+    g.mockReturnValueOnce(d.p as never)
+    comTranscricao()
+    const u = userEvent.setup()
+    const tela = renderApp(<Atendimento />)
+    await u.click(await screen.findByRole('button', { name: /Gravar relato/ }))
+    tela.unmount()
+    const cancelar = vi.fn()
+    d.resolver({ parar: vi.fn(async () => new Blob(['x'])), cancelar })
+    await waitFor(() => expect(cancelar).toHaveBeenCalled())
+    expect(m.transcrever).not.toHaveBeenCalled()
+  })
+})

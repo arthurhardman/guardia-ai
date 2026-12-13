@@ -13,7 +13,6 @@ import hashlib
 import operator
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Annotated, Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -25,7 +24,7 @@ from guardia.llm.factory import build_components
 from guardia.llm.parecer import ParecerContexto, ParecerWriter
 from guardia.llm.relato import RelatoAnalyzer
 from guardia.llm.schemas import AnaliseRelato, Trecho
-from guardia.ml.anomaly import AnomaliaResult, AnomalyDetector
+from guardia.ml.anomaly import AnomaliaResult, AnomalyDetector, carregar_detector
 from guardia.ml.predictor import RiskPrediction, RiskPredictor, Vitals
 from guardia.rag.store import Retriever
 from guardia.safety.pii_azure import AzurePII, anonimizar_relato, build_pii
@@ -76,7 +75,7 @@ class Deps:
     @classmethod
     def from_settings(cls, s: Settings) -> "Deps":
         analyzer, writer = build_components(s)
-        anomalia = AnomalyDetector.load(s.anomaly_path) if Path(s.anomaly_path).exists() else None
+        anomalia = carregar_detector(s.anomaly_path)
         return cls(predictor=RiskPredictor.load(s.model_path, s.high_risk_threshold),
                    analyzer=analyzer, retriever=Retriever(s), writer=writer,
                    audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia, pii=build_pii(s),
@@ -117,7 +116,10 @@ def build_graph(deps: Deps):
         entrada = str(st["vitals"].to_features())
         if deps.anomalia is None:
             return {"anomalia": None}, entrada, "modelo de anomalia não treinado (rode scripts/train.py)"
-        r = deps.anomalia.avaliar(st["vitals"])
+        try:
+            r = deps.anomalia.avaliar(st["vitals"])
+        except Exception as e:  # o sinal é um extra: a análise segue sem ele
+            return {"anomalia": None, "erros": [f"checar_anomalia: {e}"]}, entrada, f"ERRO: {e}"
         if not r.alerta:
             return {"anomalia": r}, entrada, f"dentro do padrão (score {r.score:+.3f})"
         partes = [f"combinação atípica (score {r.score:+.3f})"] if r.anomalo else []

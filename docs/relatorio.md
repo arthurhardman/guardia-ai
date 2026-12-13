@@ -143,7 +143,7 @@ O Claude encontrou todos os indicadores esperados, inclusive todos os graves (re
 - **Anonimização com Azure Language (opcional).** Com `GUARDIA_PII_BACKEND=azure`, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: "ontem" e "semana passada" importam para a análise.
   - **A troca de privacidade.** Com essa opção, o relato **bruto** sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.
   - **Se o Azure falhar** (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.
-- **Relato por áudio (opcional).** A profissional pode ditar o relato, por até 60 s, limite do plano gratuito. O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. **O áudio não é gravado** em disco nem na auditoria; um teste automatizado confere isso.
+- **Relato por áudio (opcional).** A profissional pode ditar o relato por até 55 s (o Azure aceita até 60 s no plano gratuito; a margem cobre o atraso do gravador). O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. **O áudio não é gravado** em disco nem na auditoria; um teste automatizado confere isso.
 
 ## 10. Limitações e próximos passos
 

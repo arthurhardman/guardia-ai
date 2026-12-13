@@ -78,3 +78,24 @@ def test_audio_nao_vai_para_auditoria(tmp_path, artifact):
     with c:
         _post(c)
     assert d.audit.listar() == []
+
+
+def test_transcricao_lenta_nao_trava_a_api(tmp_path, artifact):
+    # O Azure demorando não pode congelar as outras rotas (o healthcheck usa /api/saude).
+    import threading
+    import time
+
+    def lento(req):
+        time.sleep(1.5)
+        return _ok(req)
+
+    c, _ = _client(tmp_path, artifact, lento)
+    with c:
+        t = threading.Thread(target=lambda: _post(c))
+        t.start()
+        time.sleep(0.3)  # a transcrição já começou
+        t0 = time.perf_counter()
+        assert c.get("/api/saude").status_code == 200
+        dt = time.perf_counter() - t0
+        t.join()
+    assert dt < 0.8, f"/api/saude esperou {dt:.2f}s pela transcrição"

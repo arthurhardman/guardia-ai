@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from guardia.api.schemas import (AnaliseIn, AnaliseOut, Exemplo, PerguntaIn, PerguntaOut, Prompts, Saude,
                                  TrechoOut)
@@ -127,7 +128,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
         if len(wav) > MAX_AUDIO:
             raise HTTPException(413, detail=["Áudio grande demais: grave até 60 s"])
         try:
-            texto = d.speech.transcrever(wav)
+            # O cliente HTTP é síncrono: roda numa thread para não congelar as outras rotas.
+            texto = await run_in_threadpool(d.speech.transcrever, wav)
         except AudioNaoEntendido:
             raise HTTPException(422, detail=["Não entendi o áudio. Fale mais perto do microfone e tente de novo."])
         except Exception as e:

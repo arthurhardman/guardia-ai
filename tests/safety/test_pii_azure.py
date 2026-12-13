@@ -54,7 +54,8 @@ def test_pedido_usa_categorias_e_chave():
     corpo = json.loads(req.content)
     assert req.headers["Ocp-Apim-Subscription-Key"] == "chave-teste"
     assert str(req.url).startswith(ENDPOINT + "language/:analyze-text")
-    assert req.url.params["stringIndexType"] == "UnicodeCodePoint"
+    # Parâmetro da TAREFA (no corpo); na URL é ignorado e o padrão vira grafemas (TextElements_v8).
+    assert corpo["parameters"]["stringIndexType"] == "UnicodeCodePoint"
     assert corpo["kind"] == "PiiEntityRecognition"
     assert corpo["analysisInput"]["documents"][0]["language"] == "pt"
     cats = corpo["parameters"]["piiCategories"]
@@ -101,3 +102,15 @@ def test_build_pii():
     assert build_pii(Settings(_env_file=None, pii_backend="azure")) is None  # sem chave
     s = Settings(_env_file=None, pii_backend="azure", azure_language_endpoint=ENDPOINT, azure_language_key="k")
     assert isinstance(build_pii(s), AzurePII)
+
+
+def test_offset_que_nao_bate_cai_nas_regras():
+    # Se o Azure contar offsets de outro jeito (grafemas, NFD), o trecho apontado não é o nome:
+    # trocar cortaria o nome pela metade ("[NOME]undo"). Melhor recusar e usar as regras.
+    texto = "Família 👨‍👩‍👧 disse que Raimundo me bate"
+    errado = texto.index("Raimundo") - 4  # deslocado, como se o emoji contasse 1
+    az = _azure(_fixo(lambda t: [{"text": "Raimundo", "category": "Person", "offset": errado, "length": 8,
+                                  "confidenceScore": 0.9}]))
+    r, erro = anonimizar_relato(texto, az)
+    assert "undo" not in r.texto.replace("[NOME]", "")
+    assert erro and "Azure indisponível" in erro

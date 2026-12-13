@@ -4,17 +4,28 @@ import { api, ApiError } from '../api/client'
 import { gravarAudio, type GravacaoControle } from '../audio/gravador'
 import { Alerta, Button } from './ui'
 
-const MAX = 60 // segundos: limite da REST de áudio curto do Azure Speech (plano F0)
+// A REST de áudio curto do Azure Speech recusa áudio acima de 60 s; paramos em 55 s porque
+// o início do MediaRecorder e o timer atrasam alguns décimos.
+const MAX = 55
 
 /** Botão de ditar o relato. Só aparece se a API tiver o Azure Speech configurado. */
 export function GravadorRelato({ onTexto }: { onTexto: (texto: string) => void }) {
   const saude = useQuery({ queryKey: ['saude'], queryFn: api.saude })
-  const [estado, setEstado] = useState<'parado' | 'gravando' | 'transcrevendo'>('parado')
+  const [estado, setEstado] = useState<'parado' | 'iniciando' | 'gravando' | 'transcrevendo'>('parado')
   const [resta, setResta] = useState(MAX)
   const [erro, setErro] = useState<string | null>(null)
   const ctrl = useRef<GravacaoControle | null>(null)
+  const iniciando = useRef(false) // trava síncrona: o estado só muda depois do próximo render
+  const montado = useRef(true)
 
-  useEffect(() => () => ctrl.current?.cancelar(), [])
+  useEffect(() => {
+    montado.current = true
+    return () => {
+      montado.current = false
+      ctrl.current?.cancelar()
+      ctrl.current = null
+    }
+  }, [])
   useEffect(() => {
     if (estado !== 'gravando') return
     const t = setInterval(() => setResta((s) => Math.max(0, s - 1)), 1000)
@@ -39,19 +50,34 @@ export function GravadorRelato({ onTexto }: { onTexto: (texto: string) => void }
   }
 
   const gravar = async () => {
+    if (iniciando.current || ctrl.current) return // duplo clique durante o pedido de permissão
+    iniciando.current = true
     setErro(null)
     setResta(MAX)
+    setEstado('iniciando')
     try {
-      ctrl.current = await gravarAudio(MAX, () => void parar())
+      const c = await gravarAudio(MAX, () => void parar())
+      if (!montado.current) {
+        c.cancelar() // saiu da tela enquanto o navegador pedia o microfone: libera e não envia nada
+        return
+      }
+      ctrl.current = c
       setEstado('gravando')
     } catch {
-      setErro('Sem acesso ao microfone. Permita o uso do microfone no navegador.')
+      if (montado.current) {
+        setErro('Sem acesso ao microfone. Permita o uso do microfone no navegador.')
+        setEstado('parado')
+      }
+    } finally {
+      iniciando.current = false
     }
   }
 
   return (
     <div className="mt-2 space-y-2">
-      {estado === 'parado' && <Button variante="secundaria" onClick={gravar}>🎤 Gravar relato</Button>}
+      {(estado === 'parado' || estado === 'iniciando') && (
+        <Button variante="secundaria" onClick={gravar} disabled={estado === 'iniciando'}>🎤 Gravar relato</Button>
+      )}
       {estado === 'gravando' && <Button variante="secundaria" onClick={parar}>⏹ Parar ({resta}s)</Button>}
       {estado === 'transcrevendo' && <span className="text-xs text-slate-500">Transcrevendo…</span>}
       {erro && <Alerta tom="alerta" titulo="Não foi possível transcrever">{erro}</Alerta>}

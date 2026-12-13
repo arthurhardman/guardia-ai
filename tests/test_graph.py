@@ -155,3 +155,14 @@ def test_anonimizar_usa_azure_e_registra_falha(deps):
     assert "Carlos" not in st["relato_anon"]
     item = next(t for t in st["trace"] if t["no"] == "anonimizar")
     assert "regras" in item["saida_resumo"]
+
+
+def test_falha_na_anomalia_nao_derruba_a_analise(deps):
+    class Quebrado:
+        def avaliar(self, v):
+            raise ValueError("versão do sklearn incompatível")
+    deps.anomalia = Quebrado()
+    st = analisar(ALTO, "", deps)
+    assert st["anomalia"] is None
+    assert any(e.startswith("checar_anomalia:") for e in st["erros"])
+    assert st["predicao"].classe == "high risk" and st["analise_id"]

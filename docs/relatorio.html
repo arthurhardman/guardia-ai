@@ -238,7 +238,7 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <li><strong>Se o Azure falhar</strong> (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.</li>
 </ul>
 </li>
-<li><strong>Relato por áudio (opcional).</strong> A profissional pode ditar o relato, por até 60 s, limite do plano gratuito. O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. <strong>O áudio não é gravado</strong> em disco nem na auditoria; um teste automatizado confere isso.</li>
+<li><strong>Relato por áudio (opcional).</strong> A profissional pode ditar o relato por até 55 s (o Azure aceita até 60 s no plano gratuito; a margem cobre o atraso do gravador). O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. <strong>O áudio não é gravado</strong> em disco nem na auditoria; um teste automatizado confere isso.</li>
 </ul>
 <h2>10. Limitações e próximos passos</h2>
 <ul>

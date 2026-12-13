@@ -55,3 +55,11 @@ def test_salvar_e_carregar(tmp_path, synthetic_df):
     p = tmp_path / "anomaly.joblib"
     det.salvar(p)
     assert AnomalyDetector.load(p).avaliar(v) == det.avaliar(v)
+
+
+def test_artefato_corrompido_ou_ausente_vira_none(tmp_path):
+    from guardia.ml.anomaly import carregar_detector
+    ruim = tmp_path / "anomaly.joblib"
+    ruim.write_bytes(b"isto nao e um joblib")
+    assert carregar_detector(ruim) is None
+    assert carregar_detector(tmp_path / "nao_existe.joblib") is None
