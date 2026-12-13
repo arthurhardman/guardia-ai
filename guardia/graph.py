@@ -1,7 +1,7 @@
 """Fluxo principal da Guardiã AI, orquestrado com LangGraph.
 
-    anonimizar → prever_risco → explicar ─┬─(com relato)→ analisar_relato ─┐
-                                          └─(sem relato)───────────────────┤
+    anonimizar → prever_risco → checar_anomalia → explicar ─┬─(com relato)→ analisar_relato ─┐
+                                                            └─(sem relato)───────────────────┤
                                                                            ▼
                      registrar ← guardrail_saida ← gerar_parecer ← buscar_protocolos
 
@@ -13,6 +13,7 @@ import hashlib
 import operator
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -23,13 +24,14 @@ from guardia.llm.factory import build_components
 from guardia.llm.parecer import ParecerContexto, ParecerWriter
 from guardia.llm.relato import RelatoAnalyzer
 from guardia.llm.schemas import AnaliseRelato, Trecho
+from guardia.ml.anomaly import AnomaliaResult, AnomalyDetector
 from guardia.ml.predictor import RiskPrediction, RiskPredictor, Vitals
 from guardia.rag.store import Retriever
 from guardia.safety.anonymize import anonymize
 from guardia.safety.fonar import por_codigo
 from guardia.safety.guardrails import AVISO, sanitize_output
 
-NOS = ["anonimizar", "prever_risco", "explicar", "analisar_relato",
+NOS = ["anonimizar", "prever_risco", "checar_anomalia", "explicar", "analisar_relato",
        "buscar_protocolos", "gerar_parecer", "guardrail_saida", "registrar"]
 
 
@@ -46,6 +48,7 @@ class GuardiaState(TypedDict, total=False):
     relato_anon: str
     anon_contagem: dict
     predicao: RiskPrediction
+    anomalia: AnomaliaResult | None
     analise: AnaliseRelato | None
     trechos: list[Trecho]
     consulta_rag: str
@@ -65,13 +68,15 @@ class Deps:
     writer: ParecerWriter
     audit: AuditLog
     settings: Settings
+    anomalia: AnomalyDetector | None = None  # sem o artefato, a análise segue sem esse sinal
 
     @classmethod
     def from_settings(cls, s: Settings) -> "Deps":
         analyzer, writer = build_components(s)
+        anomalia = AnomalyDetector.load(s.anomaly_path) if Path(s.anomaly_path).exists() else None
         return cls(predictor=RiskPredictor.load(s.model_path, s.high_risk_threshold),
                    analyzer=analyzer, retriever=Retriever(s), writer=writer,
-                   audit=AuditLog(s.audit_path), settings=s)
+                   audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia)
 
 
 def _no(nome: str, fn: Callable[[GuardiaState], tuple[dict, str, str]]):
@@ -100,6 +105,18 @@ def build_graph(deps: Deps):
         p = deps.predictor.predict(st["vitals"])
         return ({"predicao": p}, str(st["vitals"].to_features()),
                 f"{p.classe} — P(high)={p.probabilidades['high risk']:.2f} (limiar {p.limiar_alto})")
+
+    def checar_anomalia(st):
+        entrada = str(st["vitals"].to_features())
+        if deps.anomalia is None:
+            return {"anomalia": None}, entrada, "modelo de anomalia não treinado (rode scripts/train.py)"
+        r = deps.anomalia.avaliar(st["vitals"])
+        if not r.alerta:
+            return {"anomalia": r}, entrada, f"dentro do padrão (score {r.score:+.3f})"
+        partes = [f"combinação atípica (score {r.score:+.3f})"] if r.anomalo else []
+        if r.fora_da_faixa:
+            partes.append("fora da faixa: " + ", ".join(f.rotulo for f in r.fora_da_faixa))
+        return {"anomalia": r}, entrada, "; ".join(partes)
 
     def explicar(st):
         top = ", ".join(f"{f.rotulo} {f.contribuicao:+.3f}" for f in st["predicao"].fatores[:3])
@@ -141,7 +158,8 @@ def build_graph(deps: Deps):
             prefixos.append("Base de protocolos não carregada." if deps.retriever.vazio()
                             else "Nenhum trecho de protocolo relevante encontrado.")
         ctx = ParecerContexto(predicao=st["predicao"], analise=st.get("analise"),
-                              trechos=st.get("trechos", []), prioridade=st["prioridade"])
+                              trechos=st.get("trechos", []), prioridade=st["prioridade"],
+                              anomalia=st.get("anomalia"))
         erros = []
         try:
             corpo = deps.writer.escrever(ctx)
@@ -167,6 +185,7 @@ def build_graph(deps: Deps):
             "modelo": p.model_name,
             "predicao": p.model_dump(),
             "classe_sugerida": p.classe,
+            "anomalia": st["anomalia"].model_dump() if st.get("anomalia") else None,
             "analise_relato": a.model_dump() if a else None,
             "indicadores_sugeridos": [i.codigo for i in a.indicadores] if a else [],
             "consulta_rag": st.get("consulta_rag"),
@@ -182,14 +201,16 @@ def build_graph(deps: Deps):
         return {"analise_id": aid}, "estado completo", f"análise {aid[:8]}… gravada em {deps.audit.path}"
 
     g = StateGraph(GuardiaState)
-    for nome, fn in [("anonimizar", anonimizar), ("prever_risco", prever_risco), ("explicar", explicar),
+    for nome, fn in [("anonimizar", anonimizar), ("prever_risco", prever_risco),
+                     ("checar_anomalia", checar_anomalia), ("explicar", explicar),
                      ("analisar_relato", analisar_relato), ("buscar_protocolos", buscar_protocolos),
                      ("gerar_parecer", gerar_parecer), ("guardrail_saida", guardrail_saida),
                      ("registrar", registrar)]:
         g.add_node(nome, _no(nome, fn))
     g.add_edge(START, "anonimizar")
     g.add_edge("anonimizar", "prever_risco")
-    g.add_edge("prever_risco", "explicar")
+    g.add_edge("prever_risco", "checar_anomalia")
+    g.add_edge("checar_anomalia", "explicar")
     g.add_conditional_edges("explicar", lambda st: "analisar_relato" if _tem_relato(st) else "buscar_protocolos",
                             {"analisar_relato": "analisar_relato", "buscar_protocolos": "buscar_protocolos"})
     g.add_edge("analisar_relato", "buscar_protocolos")

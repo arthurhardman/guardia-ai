@@ -89,6 +89,17 @@ Usamos **SHAP** (`TreeExplainer`). Para a classe alto risco, os fatores que mais
 
 A cada análise, a interface mostra os 6 fatores do caso com o sinal da contribuição. O parecer cita esses fatores, e a profissional pode conferir se o modelo "olhou" para o que faz sentido clinicamente.
 
+### Quando o modelo está fora do que conhece
+
+O classificador sempre responde, mesmo para um caso que nunca viu. Por isso a aplicação avisa quando os sinais vitais estão **fora do padrão dos dados de treino**, com dois sinais complementares:
+
+- **Valor fora da faixa do treino.** O dataset tem faixas estreitas: PA diastólica de 49 a 100 mmHg, frequência cardíaca de 60 a 90 bpm, glicemia de 6,0 a 19,0 mmol/L e temperatura de 36,7 a 39,4 °C.
+- **Combinação atípica**, detectada por um **Isolation Forest** (aprendizado não supervisionado; 300 árvores; `contamination` 0,02, o que marca 2% do treino).
+
+Na calibração vimos por que um só sinal não basta. O Isolation Forest só faz cortes dentro da faixa vista no treino. Por isso PA 240/150 com FC 190 recebeu quase o mesmo score (−0,011) que o caso de alto risco de exemplo (−0,007). Uma glicemia normal de 4,8 mmol/L, abaixo de tudo o que o modelo viu, nem chegou a ser marcada.
+
+O aviso não muda a classe nem a prioridade e não é alerta clínico. Ele diz à profissional que confira a digitação e confie menos na previsão. O próprio exemplo de alto risco dispara o aviso, porque PA diastólica 104 e FC 92 estão acima do máximo do treino. O exemplo de baixo risco também dispara, porque 36,6 °C está abaixo da menor temperatura do dataset: o dataset não tem temperaturas normais baixas.
+
 ## 6. LLM
 
 O Claude é usado em duas etapas, ambas com **temperatura baixa (0,2)** e **saída estruturada** (Pydantic):
@@ -135,7 +146,7 @@ O Claude encontrou todos os indicadores esperados, inclusive todos os graves (re
 - **Relatos sintéticos.** A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.
 - **Anonimização por regras.** Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.
 - **Escopo do RAG.** São 3 documentos. Perguntas fora deles recebem "informação insuficiente".
-- **Extensões planejadas.** Relato por áudio (transcrição), detecção de anomalias nos sinais vitais e PII gerenciada.
+- **Faixas estreitas do dataset.** Valores clinicamente normais, como temperatura de 36,5 °C, FC de 95 bpm ou glicemia de 4,8 mmol/L, ficam fora do que o modelo viu. A aplicação avisa (seção 5), mas o remédio é mais dado.
 
 ## 11. Como reproduzir
 

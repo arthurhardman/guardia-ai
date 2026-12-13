@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # Machine Learning
     model_path: Path = Path("models/risk_model.joblib")
     high_risk_threshold: float = 0.35
+    # Detector de sinais vitais fora do padrão do treino (gerado por scripts/train.py)
+    anomaly_path: Path = Path("models/anomaly.joblib")
 
     # Auditoria e logs
     audit_path: Path = Path("audit/audit.jsonl")

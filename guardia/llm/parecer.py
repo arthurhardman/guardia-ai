@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from guardia.llm.prompts import (PARECER_SYSTEM, PERGUNTA_SYSTEM, formatar_contexto_parecer,
                                  formatar_trechos)
 from guardia.llm.schemas import AnaliseRelato, Trecho
+from guardia.ml.anomaly import AnomaliaResult
 from guardia.ml.predictor import RiskPrediction
 
 INSUFICIENTE = "Informação insuficiente nos protocolos consultados."
@@ -17,6 +18,7 @@ class ParecerContexto(BaseModel):
     analise: AnaliseRelato | None
     trechos: list[Trecho]
     prioridade: bool
+    anomalia: AnomaliaResult | None = None
 
 
 class ParecerWriter(Protocol):
@@ -63,7 +65,9 @@ class MockParecerWriter:
         fatores = ", ".join(f.rotulo for f in p.fatores[:3])
         ind = ", ".join(i.codigo for i in ctx.analise.indicadores) if ctx.analise else "sem relato"
         prot = "\n".join(f"- {t.texto[:160]} {t.citacao()}" for t in ctx.trechos[:3]) or INSUFICIENTE
-        return (f"**Síntese** [mock]: modelo sugere **{p.classe}** "
+        atencao = ("**Atenção** [mock]: sinais vitais fora do padrão dos dados de treino; "
+                   "a previsão é menos confiável.\n\n") if ctx.anomalia and ctx.anomalia.alerta else ""
+        return (f"{atencao}**Síntese** [mock]: modelo sugere **{p.classe}** "
                 f"(P alto = {p.probabilidades['high risk']:.0%}).\n\n"
                 f"**Fatores do modelo:** {fatores}.\n\n**Pontos de atenção no relato:** {ind or 'nenhum'}.\n\n"
                 f"**O que dizem os protocolos:**\n{prot}\n\n**Lacunas de informação:** idade gestacional, "

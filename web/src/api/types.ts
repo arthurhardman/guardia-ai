@@ -20,6 +20,10 @@ export interface Predicao {
   model_name: string
 }
 
+export interface ForaDaFaixa { rotulo: string; valor: number; minimo: number; maximo: number; unidade: string }
+/** Sinais vitais fora do padrão dos dados de treino (Isolation Forest + faixas vistas no treino). */
+export interface Anomalia { anomalo: boolean; score: number; alerta: boolean; fora_da_faixa: ForaDaFaixa[] }
+
 export interface Indicador { codigo: string; evidencia: string; confianca: 'baixa' | 'media' | 'alta' }
 export interface AnaliseRelato { resumo: string; indicadores: Indicador[]; informacao_suficiente: boolean }
 export interface Trecho { doc: string; arquivo: string; pagina: number; texto: string; score: number; citacao: string }
@@ -28,6 +32,7 @@ export interface TraceItem { no: string; entrada_resumo: string; saida_resumo: s
 export interface AnaliseOut {
   analise_id: string
   predicao: Predicao
+  anomalia: Anomalia | null
   analise: AnaliseRelato | null
   trechos: Trecho[]
   parecer: string

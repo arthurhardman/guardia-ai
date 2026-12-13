@@ -99,7 +99,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
             prompts = Prompts(analisador=getattr(d.analyzer, "ultimo_prompt", "") or "",
                               redator=getattr(d.writer, "ultimo_prompt", "") or "")
         return AnaliseOut(
-            analise_id=st["analise_id"], predicao=st["predicao"], analise=st.get("analise"),
+            analise_id=st["analise_id"], predicao=st["predicao"], anomalia=st.get("anomalia"),
+            analise=st.get("analise"),
             trechos=[TrechoOut.de(t) for t in st.get("trechos", [])],
             parecer=st["parecer"], prioridade=st["prioridade"], relato_anon=st["relato_anon"],
             anon_contagem=st.get("anon_contagem", {}), consulta_rag=st.get("consulta_rag") or "",

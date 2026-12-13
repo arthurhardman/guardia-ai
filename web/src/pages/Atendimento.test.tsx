@@ -15,6 +15,7 @@ const ANALISE: AnaliseOut = {
     indicadores: [{ codigo: 'AMEACA_MORTE', evidencia: 'se eu for embora ele me mata', confianca: 'alta' }] },
   trechos: [{ doc: 'FONAR', arquivo: 'f.pdf', pagina: 4, texto: 'texto do trecho', score: 0.6, citacao: '[FONAR, p. 4]' }],
   parecer: '**Síntese:** alto risco [FONAR, p. 4]', trace: [], prompts: { analisador: '', redator: '' },
+  anomalia: null,
 }
 
 vi.mock('../api/client', async (orig) => {
@@ -100,4 +101,28 @@ test('fonar catalog failure is shown, never downgrades a grave indicator', async
   expect(screen.queryByText('atenção')).not.toBeInTheDocument()
   await u.click(screen.getByRole('button', { name: 'Recarregar catálogo' }))
   expect(await screen.findByText('grave')).toBeInTheDocument()
+})
+
+test('mostra alerta de sinais fora do padrão dos dados de treino', async () => {
+  const u = userEvent.setup()
+  m.analisar.mockResolvedValue({
+    ...ANALISE,
+    anomalia: { anomalo: true, score: -0.01, alerta: true,
+      fora_da_faixa: [{ rotulo: 'PA diastólica', valor: 104, minimo: 49, maximo: 100, unidade: 'mmHg' }] },
+  })
+  renderApp(<Atendimento />)
+  await u.click(screen.getByRole('button', { name: 'Analisar' }))
+  expect(await screen.findByText('Sinais vitais fora do padrão dos dados de treino')).toBeInTheDocument()
+  expect(screen.getByText(/O modelo de risco nunca viu um caso assim\. Confira a digitação e confie menos na previsão\./)).toBeInTheDocument()
+  expect(screen.getByText('PA diastólica: 104 mmHg (no treino: 49 a 100)')).toBeInTheDocument()
+  expect(screen.getByText(/combinação atípica entre os sinais vitais/)).toBeInTheDocument()
+})
+
+test('sem alerta de anomalia quando dentro do padrão', async () => {
+  const u = userEvent.setup()
+  m.analisar.mockResolvedValue({ ...ANALISE, anomalia: { anomalo: false, score: 0.15, alerta: false, fora_da_faixa: [] } })
+  renderApp(<Atendimento />)
+  await u.click(screen.getByRole('button', { name: 'Analisar' }))
+  await screen.findByText('Alto risco', { selector: 'p' })
+  expect(screen.queryByText('Sinais vitais fora do padrão dos dados de treino')).not.toBeInTheDocument()
 })

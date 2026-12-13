@@ -34,7 +34,9 @@ Regras obrigatórias:
 3. Use linguagem de sugestão ("considerar", "avaliar"). A decisão é da profissional.
 4. Seja breve (até 250 palavras) e use estas seções em markdown:
    **Síntese**, **Fatores do modelo**, **Pontos de atenção no relato**,
-   **O que dizem os protocolos**, **Lacunas de informação**."""
+   **O que dizem os protocolos**, **Lacunas de informação**.
+5. Se houver a seção "Sinais vitais fora do padrão dos dados de treino", diga na **Síntese** que a
+   previsão do modelo é menos confiável e que vale conferir a digitação desses valores."""
 
 PERGUNTA_SYSTEM = """Você responde perguntas de profissionais usando SOMENTE os trechos de
 protocolos fornecidos. Cite cada afirmação no formato [documento, p. N]. Se os trechos não
@@ -45,6 +47,19 @@ def formatar_trechos(trechos) -> str:
     if not trechos:
         return "(nenhum trecho recuperado)"
     return "\n\n".join(f"{t.citacao()}\n{t.texto}" for t in trechos)
+
+
+def formatar_anomalia(a) -> str:
+    """Seção do prompt sobre sinais fora do padrão dos dados de treino (vazia sem alerta)."""
+    if a is None or not a.alerta:
+        return ""
+    itens = [f"- {f.rotulo}: {f.valor:g} {f.unidade} (no treino: {f.minimo:g} a {f.maximo:g})"
+             for f in a.fora_da_faixa]
+    if a.anomalo:
+        itens.append("- combinação atípica entre os sinais vitais")
+    return ("## Sinais vitais fora do padrão dos dados de treino\n"
+            "O modelo de risco nunca viu um caso assim: a previsão é menos confiável.\n"
+            + "\n".join(itens) + "\n\n")
 
 
 def formatar_contexto_parecer(ctx) -> str:
@@ -59,5 +74,6 @@ def formatar_contexto_parecer(ctx) -> str:
                   f"Indicadores:\n{ind}")
     return (f"## Modelo de risco materno ({p.model_name})\nClasse sugerida: {p.classe} "
             f"(limiar de alto risco {p.limiar_alto:.2f})\nProbabilidades: {probs}\nFatores:\n{fatores}\n\n"
+            f"{formatar_anomalia(getattr(ctx, 'anomalia', None))}"
             f"## Relato\n{relato}\n\n## Prioridade sugerida: {'SIM' if ctx.prioridade else 'não'}\n\n"
             f"## Trechos de protocolos\n{formatar_trechos(ctx.trechos)}")
