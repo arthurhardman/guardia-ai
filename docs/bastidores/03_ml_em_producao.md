@@ -33,11 +33,27 @@ flowchart LR
 3. **Regra do limiar:** se P(alto) ≥ limiar → alto risco; senão, a maior entre baixo e médio.
 4. **SHAP** (`predictor.py:106`) calcula quanto cada sinal vital empurrou para a classe escolhida.
 
+## Fora do padrão dos dados de treino
+
+Depois da previsão, o nó `checar_anomalia` ([`ml/anomaly.py`](../../guardia/ml/anomaly.py)) responde outra pergunta: **"o modelo já viu um caso assim?"**
+
+- **Faixa do treino.** Para cada sinal vital, compara com o mínimo e o máximo do dataset. O próprio limite conta como visto.
+- **Isolation Forest.** Faz cortes aleatórios nos dados. Um caso comum precisa de muitos cortes para ficar sozinho; um caso raro fica isolado em poucos. O `score` (`decision_function`) é negativo quando o caso é atípico.
+- **Por que os dois?** O Isolation Forest **não extrapola**: os cortes só acontecem dentro da faixa vista, então PA 240 cai no mesmo "galho" que PA 160. A checagem de faixa cobre esse ponto cego.
+- O artefato `models/anomaly.joblib` é gerado pelo `scripts/train.py`. Sem ele, a análise segue sem o sinal, e o trace diz "modelo de anomalia não treinado".
+
 ## Tarefas do Arthur
 
 1. **Retreine.** Rode `.venv/bin/python scripts/train.py`.
-   **Esperado:** imprime `Linhas: 1014 brutas → 452 únicas → 451 válidas`, a tabela de CV acima, `Escolhido: RandomForest` e `Teste — recall alto risco: 0.870`. O `trained_at` do `models/metadata.json` muda.
+   **Esperado:** imprime `Linhas: 1014 brutas → 452 únicas → 451 válidas`, a tabela de CV acima, `Escolhido: RandomForest`, `Teste — recall alto risco: 0.870` e `Anomalia: 2.0% do treino marcado`. O `trained_at` do `models/metadata.json` muda.
 2. **Teste a validação.** Na tela Atendimento, digite PA diastólica 150 e sistólica 120.
    **Esperado:** erro em português, "pa_diastolica deve ser menor que pa_sistolica", e o modelo **não** roda.
 3. **Leia o SHAP do caso de alto risco.** Rode `examples/caso_alto_risco.json` e olhe o nó `explicar` no trace.
    **Esperado:** PA sistólica (~+0,27) e glicemia (~+0,18) são os fatores que mais pesam, coerente com o manual de gestação de alto risco.
+4. **Provoque o aviso de fora do padrão.** Analise PA 240/150, FC 190 e os outros valores padrão.
+   **Esperado:** o alerta amarelo "Sinais vitais fora do padrão dos dados de treino" lista PA sistólica, PA diastólica e frequência cardíaca, com a faixa do treino. No trace, o nó `checar_anomalia` mostra `combinação atípica (score -0.0xx)`.
+5. **Veja o ponto cego do Isolation Forest.** Rode no terminal:
+   ```bash
+   .venv/bin/python -c "from guardia.ml.anomaly import AnomalyDetector as A; from guardia.ml.predictor import Vitals as V; d=A.load('models/anomaly.joblib'); print(d.avaliar(V(idade=25,pa_sistolica=110,pa_diastolica=70,glicemia_mmol=4.8,temperatura_c=36.8,freq_cardiaca=80)))"
+   ```
+   **Esperado:** `anomalo=False` (o Isolation Forest não marca), mas `fora_da_faixa` traz a glicemia 4,8, abaixo do mínimo 6,0 do treino.

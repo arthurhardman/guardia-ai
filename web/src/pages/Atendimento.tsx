@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { api, ApiError } from '../api/client'
 import type { Vitals } from '../api/types'
 import { FormDecisao } from '../components/FormDecisao'
+import { GravadorRelato } from '../components/GravadorRelato'
 import { ResultadoAnalise } from '../components/ResultadoAnalise'
 import { Alerta, Button, Card, CardTitle, Input, Label, Select, Skeleton, Textarea } from '../components/ui'
 import { useUltimaAnalise } from '../ultimaAnalise'
@@ -73,6 +74,7 @@ export default function Atendimento() {
           <CardTitle sub="Nomes, CPF, telefone e endereço são mascarados antes de qualquer envio à IA.">2. Relato (opcional)</CardTitle>
           <Label htmlFor="relato">Relato da paciente</Label>
           <Textarea id="relato" rows={4} value={relato} onChange={(e) => setRelato(e.target.value)} />
+          <GravadorRelato onTexto={(t) => setRelato((r) => (r.trim() ? `${r.trimEnd()} ${t}` : t))} />
         </div>
         <div className="mt-4 flex items-center gap-3">
           <Button onClick={analisar} disabled={analise.isPending}>{analise.isPending ? 'Analisando…' : 'Analisar'}</Button>

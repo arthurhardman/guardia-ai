@@ -25,10 +25,11 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 </ul>
 <p>Esses sinais normalmente são avaliados em momentos e instrumentos diferentes. O objetivo da Guardiã AI é reunir os dois num <strong>parecer de apoio único, explicável e com fontes citadas</strong>, deixando a decisão sempre com a profissional e registrando essa decisão para auditoria.</p>
 <h2>2. Solução e arquitetura</h2>
-<p>A aplicação é um fluxo <strong>LangGraph</strong> de 8 nós. Cada nó registra um <em>trace</em> com entrada, saída e tempo:</p>
+<p>A aplicação é um fluxo <strong>LangGraph</strong> de 9 nós. Cada nó registra um <em>trace</em> com entrada, saída e tempo:</p>
 <ol>
-<li><strong>anonimizar.</strong> Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Daqui em diante só circula o texto anonimizado.</li>
+<li><strong>anonimizar.</strong> Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Usa regras locais e, opcionalmente, o Azure Language antes delas. Daqui em diante só circula o texto anonimizado.</li>
 <li><strong>prever_risco.</strong> Um modelo de ML classifica o risco materno (baixo, médio ou alto) a partir de 6 sinais vitais.</li>
+<li><strong>checar_anomalia.</strong> Avisa quando os sinais vitais estão fora do padrão dos dados de treino (Isolation Forest + faixas; seção 5).</li>
 <li><strong>explicar.</strong> O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.</li>
 <li><strong>analisar_relato.</strong> O Claude identifica <strong>indicadores de risco do FONAR</strong> (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a <strong>frase literal</strong> do relato como evidência. Este nó é pulado quando não há relato.</li>
 <li><strong>buscar_protocolos.</strong> RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.</li>
@@ -149,6 +150,14 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <p>Usamos <strong>SHAP</strong> (<code>TreeExplainer</code>). Para a classe alto risco, os fatores que mais pesam em média são glicemia e pressão arterial. Isso bate com os critérios do Manual de Gestação de Alto Risco: diabetes e síndromes hipertensivas.</p>
 <p><img src="figuras/shap_alto.png" alt="Importância SHAP — alto risco" /></p>
 <p>A cada análise, a interface mostra os 6 fatores do caso com o sinal da contribuição. O parecer cita esses fatores, e a profissional pode conferir se o modelo &quot;olhou&quot; para o que faz sentido clinicamente.</p>
+<h3>Quando o modelo está fora do que conhece</h3>
+<p>O classificador sempre responde, mesmo para um caso que nunca viu. Por isso a aplicação avisa quando os sinais vitais estão <strong>fora do padrão dos dados de treino</strong>, com dois sinais complementares:</p>
+<ul>
+<li><strong>Valor fora da faixa do treino.</strong> O dataset tem faixas estreitas: PA diastólica de 49 a 100 mmHg, frequência cardíaca de 60 a 90 bpm, glicemia de 6,0 a 19,0 mmol/L e temperatura de 36,7 a 39,4 °C.</li>
+<li><strong>Combinação atípica</strong>, detectada por um <strong>Isolation Forest</strong> (aprendizado não supervisionado; 300 árvores; <code>contamination</code> 0,02, o que marca 2% do treino).</li>
+</ul>
+<p>Na calibração vimos por que um só sinal não basta. O Isolation Forest só faz cortes dentro da faixa vista no treino. Por isso PA 240/150 com FC 190 recebeu quase o mesmo score (−0,011) que o caso de alto risco de exemplo (−0,007). Uma glicemia normal de 4,8 mmol/L, abaixo de tudo o que o modelo viu, nem chegou a ser marcada.</p>
+<p>O aviso não muda a classe nem a prioridade e não é alerta clínico. Ele diz à profissional que confira a digitação e confie menos na previsão. O próprio exemplo de alto risco dispara o aviso, porque PA diastólica 104 e FC 92 estão acima do máximo do treino. O exemplo de baixo risco também dispara, porque 36,6 °C está abaixo da menor temperatura do dataset: o dataset não tem temperaturas normais baixas.</p>
 <h2>6. LLM</h2>
 <p>O Claude é usado em duas etapas, ambas com <strong>temperatura baixa (0,2)</strong> e <strong>saída estruturada</strong> (Pydantic):</p>
 <ul>
@@ -215,7 +224,7 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 </tbody>
 </table>
 <p>Os erros da linha de base mostram por que usar uma LLM. &quot;Gravidez&quot; disparou o indicador de violência na gestação em relatos sem violência, porque a regra não entende contexto. &quot;Ele me bate&quot; não foi reconhecido, por falta do verbo na lista. As métricas do <code>mock</code> são <strong>otimistas</strong>: as palavras-chave e os relatos foram escritos pela mesma equipe.</p>
-<p>O Claude encontrou todos os indicadores esperados, inclusive todos os graves (recall 1,00), em 36,6 s para os 30 relatos. A precisão ficou igual à da linha de base, mas por outro motivo: o Claude erra por excesso, não por falta. Ele marcou indicadores a mais em 5 relatos, e <code>AMEACA</code> foi o mais frequente (3 vezes). Um exemplo é &quot;bebe muito e fica gritando comigo&quot;, que recebeu <code>AMEACA</code>. O único alarme num relato rotulado sem violência é discutível: o relato descreve gritos, xingamentos e humilhação na frente dos vizinhos. Para triagem, errar por excesso é o lado certo, porque a profissional confirma ou descarta cada indicador na decisão. Resultado completo em <code>results/eval_fonar_claude.json</code>.</p>
+<p>O Claude encontrou todos os indicadores esperados, inclusive todos os graves (recall 1,00), em 36,6 s para os 30 relatos. A precisão ficou igual à da linha de base, mas por outro motivo: o Claude erra por excesso, não por falta. Ele marcou indicadores a mais em 5 relatos, e <code>AMEACA</code> foi o mais frequente (3 vezes). Um exemplo é &quot;bebe muito e fica gritando comigo&quot;, que recebeu <code>AMEACA</code>. O único alarme num relato rotulado sem violência é discutível: o relato descreve gritos, xingamentos e humilhação na frente dos vizinhos. Para triagem, errar por excesso é o lado certo, porque a profissional confirma ou descarta cada indicador na decisão. Resultado completo em <code>results/eval_fonar_claude.json</code>. Com a anonimização pelo Azure Language antes das regras locais, o resultado foi idêntico caso a caso (39,8 s): mascarar nomes com o Azure não tirou do LLM nenhuma pista de violência (<code>results/eval_fonar_claude_azure_pii.json</code>).</p>
 <h2>9. Segurança, ética e LGPD</h2>
 <ul>
 <li><strong>Minimização de dados.</strong> O relato é anonimizado <strong>antes</strong> de chegar à LLM e à auditoria. Um teste automatizado confere que CPF, telefone, e-mail e nome não aparecem no prompt nem no arquivo de auditoria.</li>
@@ -224,14 +233,20 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <li><strong>Rastreabilidade.</strong> Cada análise grava hash da entrada, versão do modelo, probabilidades, indicadores, trechos citados, consulta ao RAG, trace com tempos e configuração (sem segredos).</li>
 <li><strong>Falha segura.</strong> Sem chave de API ou com a LLM fora do ar, a aplicação continua com ML, SHAP e protocolos e informa claramente &quot;LLM indisponível&quot;. Ela nunca troca de modelo sem avisar.</li>
 <li><strong>Validação de entrada.</strong> Sinais vitais fora da faixa fisiológica são recusados com mensagem em português, antes de o modelo rodar.</li>
+<li><strong>Anonimização com Azure Language (opcional).</strong> Com <code>GUARDIA_PII_BACKEND=azure</code>, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: &quot;ontem&quot; e &quot;semana passada&quot; importam para a análise.<ul>
+<li><strong>A troca de privacidade.</strong> Com essa opção, o relato <strong>bruto</strong> sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.</li>
+<li><strong>Se o Azure falhar</strong> (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.</li>
+</ul>
+</li>
+<li><strong>Relato por áudio (opcional).</strong> A profissional pode ditar o relato por até 55 s (o Azure aceita até 60 s no plano gratuito; a margem cobre o atraso do gravador). O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. <strong>O áudio não é gravado</strong> em disco nem na auditoria; um teste automatizado confere isso.</li>
 </ul>
 <h2>10. Limitações e próximos passos</h2>
 <ul>
 <li><strong>Dados.</strong> 451 casos de uma única região, sem idade gestacional, paridade ou exames. O modelo demonstra o fluxo e não tem validade clínica. O próximo passo seria usar dados brasileiros (SINASC/SIH) com aprovação ética.</li>
 <li><strong>Relatos sintéticos.</strong> A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.</li>
-<li><strong>Anonimização por regras.</strong> Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.</li>
+<li><strong>Anonimização por regras.</strong> Pode deixar escapar nomes incomuns. O Azure Language reduz esse risco (seção 9), ao custo de enviar o relato bruto a um serviço externo.</li>
 <li><strong>Escopo do RAG.</strong> São 3 documentos. Perguntas fora deles recebem &quot;informação insuficiente&quot;.</li>
-<li><strong>Extensões planejadas.</strong> Relato por áudio (transcrição), detecção de anomalias nos sinais vitais e PII gerenciada.</li>
+<li><strong>Faixas estreitas do dataset.</strong> Valores clinicamente normais, como temperatura de 36,5 °C, FC de 95 bpm ou glicemia de 4,8 mmol/L, ficam fora do que o modelo viu. A aplicação avisa (seção 5), mas o remédio é mais dado.</li>
 </ul>
 <h2>11. Como reproduzir</h2>
 <pre><code>docker compose up -d --build        # interface em http://localhost:8080

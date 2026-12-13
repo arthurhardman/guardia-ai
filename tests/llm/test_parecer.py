@@ -41,3 +41,21 @@ def test_llm_reply_without_text_is_an_error():
     ctx = ParecerContexto(predicao=PRED, analise=None, trechos=TRECHOS, prioridade=True)
     with pytest.raises(RuntimeError, match="sem texto"):
         LLMParecerWriter(SoRaciocinio()).escrever(ctx)
+
+
+def test_prompt_menciona_fora_da_faixa():
+    from guardia.llm.prompts import formatar_contexto_parecer
+    from guardia.ml.anomaly import AnomaliaResult, ForaDaFaixa
+    anom = AnomaliaResult(anomalo=True, score=-0.05, fora_da_faixa=[
+        ForaDaFaixa(rotulo="PA sistólica", valor=240, minimo=70, maximo=160, unidade="mmHg")])
+    ctx = ParecerContexto(predicao=PRED, analise=None, trechos=TRECHOS, prioridade=True, anomalia=anom)
+    txt = formatar_contexto_parecer(ctx)
+    assert "fora do padrão dos dados de treino" in txt
+    assert "PA sistólica: 240 mmHg (no treino: 70 a 160)" in txt
+    assert "combinação atípica" in txt
+
+
+def test_prompt_sem_alerta_nao_tem_secao():
+    from guardia.llm.prompts import formatar_contexto_parecer
+    ctx = ParecerContexto(predicao=PRED, analise=None, trechos=TRECHOS, prioridade=False)
+    assert "fora do padrão" not in formatar_contexto_parecer(ctx)

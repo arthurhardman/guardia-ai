@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from guardia.llm.schemas import AnaliseRelato, Trecho
+from guardia.ml.anomaly import AnomaliaResult
 from guardia.ml.predictor import RiskPrediction, Vitals
 
 
@@ -41,6 +42,7 @@ class AnaliseOut(BaseModel):
     """Resultado de uma análise. Nunca inclui o relato bruto — só o anonimizado."""
     analise_id: str
     predicao: RiskPrediction
+    anomalia: AnomaliaResult | None
     analise: AnaliseRelato | None
     trechos: list[TrechoOut]
     parecer: str
@@ -58,6 +60,7 @@ class Saude(BaseModel):
     status: Literal["ok"] = "ok"
     llm_backend: str
     trechos_indice: int
+    transcricao: bool = False
 
 
 class Exemplo(BaseModel):

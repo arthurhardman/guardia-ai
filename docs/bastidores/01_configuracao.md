@@ -30,8 +30,12 @@ flowchart LR
 | `GUARDIA_HIGH_RISK_THRESHOLD` | `0.35` | a partir de qual P(alto risco) o modelo sugere "alto risco" |
 | `GUARDIA_RAG_TOP_K` | `4` | quantos trechos de protocolo vão para o parecer |
 | `GUARDIA_AUDIT_PATH` | `audit/audit.jsonl` | onde a trilha de auditoria é gravada |
+| `GUARDIA_PII_BACKEND` | `regex` | `regex` (só regras locais) ou `azure` (Azure Language + regras) |
+| `GUARDIA_AZURE_LANGUAGE_ENDPOINT` / `_KEY` | — | recurso Language do Azure; sem eles, `azure` volta a `regex` |
 
 A lista completa, comentada, está em [`.env.example`](../../.env.example).
+
+> **Privacidade com `GUARDIA_PII_BACKEND=azure`.** O relato **bruto** vai ao Azure (Brasil Sul) para ser mascarado, e só depois segue para o Claude. Com `regex`, nada sai da máquina antes da anonimização. Se o Azure falhar, a análise usa as regras e o trace do nó `anonimizar` mostra `backend regras`, com o motivo em "Etapa com falha".
 
 ## Por que o limiar é 0,35 e não 0,5?
 

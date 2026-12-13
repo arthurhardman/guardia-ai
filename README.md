@@ -19,9 +19,10 @@ A Guardiã AI organiza esses dois sinais num único parecer de apoio, com as fon
 
 ```mermaid
 flowchart TD
-  S([sinais vitais + relato]) --> A[anonimizar<br/>LGPD: nome, CPF, telefone…]
+  S([sinais vitais + relato<br/>digitado ou ditado 🎤]) --> A[anonimizar<br/>LGPD: regras ou Azure Language + regras]
   A --> P[prever_risco<br/>Random Forest]
-  P --> X[explicar<br/>SHAP]
+  P --> N[checar_anomalia<br/>fora do padrão do treino?<br/>Isolation Forest + faixas]
+  N --> X[explicar<br/>SHAP]
   X -->|tem relato| R[analisar_relato<br/>Claude → indicadores FONAR]
   X -.->|sem relato| B
   R --> B[buscar_protocolos<br/>RAG: Ministério da Saúde + FONAR]
@@ -37,7 +38,9 @@ flowchart TD
 | Risco materno | scikit-learn / XGBoost + SHAP | `guardia/ml/` |
 | Relato e parecer | Claude (`claude-haiku-5-5`) via LangChain, saída estruturada | `guardia/llm/` |
 | Protocolos | ChromaDB + embeddings multilíngues locais | `guardia/rag/` |
-| Segurança | anonimização, guardrail de saída, catálogo FONAR | `guardia/safety/` |
+| Segurança | anonimização (regras ou Azure Language), guardrail de saída, catálogo FONAR | `guardia/safety/` |
+| Fora do padrão | Isolation Forest + faixas do treino | `guardia/ml/anomaly.py` |
+| Relato por áudio | Azure Speech (REST, até 55 s por gravação; o áudio não é guardado) | `guardia/audio.py`, `web/src/audio/` |
 | Auditoria | JSONL só de acréscimo + taxa de correção humana | `guardia/audit.py` |
 | API | FastAPI (`/api/...`, documentação em `/api/docs`) | `guardia/api/` |
 | Interface | React + Vite + Tailwind: Atendimento, Protocolos, Auditoria, Bastidores | `web/` |

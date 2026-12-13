@@ -26,10 +26,11 @@ flowchart LR
 
 | Rota | Tela | O que faz |
 |---|---|---|
-| `GET /api/saude` | rodapé (status) | backend do LLM e nº de trechos no índice; também é o healthcheck do Docker |
+| `GET /api/saude` | rodapé (status) | backend do LLM, nº de trechos no índice e se há transcrição de áudio; também é o healthcheck do Docker |
 | `GET /api/exemplos`, `GET /api/fonar` | Atendimento | casos de exemplo e catálogo de indicadores |
 | `POST /api/analises` | Atendimento | roda o grafo e grava na auditoria |
 | `POST /api/analises/{id}/decisao` | Atendimento | grava a decisão da profissional (201) |
+| `POST /api/transcricoes` | Atendimento | áudio WAV 16 kHz (até 60 s) → texto, pelo Azure Speech; o áudio não é guardado |
 | `POST /api/protocolos/perguntar` | Protocolos | RAG + resposta com citações |
 | `GET /api/auditoria`, `GET /api/analises/{id}` | Auditoria | lista, taxa de correção e registro completo |
 | `GET /api/bastidores` | Bastidores | grafo (mermaid), configuração sem a chave, metadata do modelo |
@@ -44,6 +45,7 @@ A documentação interativa (OpenAPI/Swagger) fica em http://localhost:8080/api/
 | `UltimaAnalise` (contexto React) | a tela Bastidores mostra o trace da última análise feita em Atendimento | `web/src/ultimaAnalise.tsx` |
 | Recharts | barras do SHAP | `web/src/components/ShapChart.tsx` |
 | mermaid | desenha o grafo; carregado só ao abrir Bastidores | `web/src/components/Mermaid.tsx` |
+| Gravador | grava do microfone, reamostra para 16 kHz mono e monta o WAV no navegador | `web/src/audio/gravador.ts`, `wav.ts`, `components/GravadorRelato.tsx` |
 | Vitest + Testing Library | testes das telas com a API simulada | `web/src/**/*.test.tsx` |
 
 ## Tarefas do Arthur
@@ -61,3 +63,9 @@ A documentação interativa (OpenAPI/Swagger) fica em http://localhost:8080/api/
    **Esperado:** `trechos` do Manual de Gestação de Alto Risco com citações `[… p. N]`. Sem chave do Claude, `resposta` vem vazia e `erro` explica que o LLM está indisponível: a busca funciona sem LLM.
 6. **Veja o front no modo dev.** Rode `.venv/bin/uvicorn guardia.api.main:app --reload --port 8000` num terminal e `cd web && npm run dev` em outro. Abra http://localhost:5173, mude um texto em `web/src/pages/Atendimento.tsx` e salve.
    **Esperado:** a página atualiza sozinha (*hot reload*), sem recarregar o navegador.
+7. **Transcreva um áudio sem o navegador** (precisa do Azure Speech no `.env`). O macOS gera um WAV no formato certo com a voz em português:
+   ```bash
+   say -v Luciana -o /tmp/teste.wav --data-format=LEI16@16000 "Ele me empurrou ontem e disse que vai me matar"
+   curl -s -X POST localhost:8080/api/transcricoes -H 'Content-Type: audio/wav' --data-binary @/tmp/teste.wav
+   ```
+   **Esperado:** `{"texto":"Ele me empurrou ontem e disse que vai me matar."}`. Sem a chave do Speech, a resposta é 404, "Transcrição não configurada", e o botão 🎤 não aparece na tela.

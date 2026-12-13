@@ -17,16 +17,17 @@ Esses sinais normalmente são avaliados em momentos e instrumentos diferentes. O
 
 ## 2. Solução e arquitetura
 
-A aplicação é um fluxo **LangGraph** de 8 nós. Cada nó registra um *trace* com entrada, saída e tempo:
+A aplicação é um fluxo **LangGraph** de 9 nós. Cada nó registra um *trace* com entrada, saída e tempo:
 
-1. **anonimizar.** Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Daqui em diante só circula o texto anonimizado.
+1. **anonimizar.** Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Usa regras locais e, opcionalmente, o Azure Language antes delas. Daqui em diante só circula o texto anonimizado.
 2. **prever_risco.** Um modelo de ML classifica o risco materno (baixo, médio ou alto) a partir de 6 sinais vitais.
-3. **explicar.** O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.
-4. **analisar_relato.** O Claude identifica **indicadores de risco do FONAR** (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a **frase literal** do relato como evidência. Este nó é pulado quando não há relato.
-5. **buscar_protocolos.** RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.
-6. **gerar_parecer.** O Claude redige o parecer em 5 seções, citando `[documento, p. N]`.
-7. **guardrail_saida.** Remove frases com dose, prescrição ou afirmação diagnóstica e anexa o aviso fixo.
-8. **registrar.** Grava a análise completa em JSONL, num registro em que só se acrescenta e nada se edita.
+3. **checar_anomalia.** Avisa quando os sinais vitais estão fora do padrão dos dados de treino (Isolation Forest + faixas; seção 5).
+4. **explicar.** O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.
+5. **analisar_relato.** O Claude identifica **indicadores de risco do FONAR** (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a **frase literal** do relato como evidência. Este nó é pulado quando não há relato.
+6. **buscar_protocolos.** RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.
+7. **gerar_parecer.** O Claude redige o parecer em 5 seções, citando `[documento, p. N]`.
+8. **guardrail_saida.** Remove frases com dose, prescrição ou afirmação diagnóstica e anexa o aviso fixo.
+9. **registrar.** Grava a análise completa em JSONL, num registro em que só se acrescenta e nada se edita.
 
 Em seguida a profissional **aceita, ajusta ou descarta** a sugestão, com justificativa obrigatória. A decisão é gravada ligada à análise. O parecer da IA nunca é editado.
 
@@ -89,6 +90,17 @@ Usamos **SHAP** (`TreeExplainer`). Para a classe alto risco, os fatores que mais
 
 A cada análise, a interface mostra os 6 fatores do caso com o sinal da contribuição. O parecer cita esses fatores, e a profissional pode conferir se o modelo "olhou" para o que faz sentido clinicamente.
 
+### Quando o modelo está fora do que conhece
+
+O classificador sempre responde, mesmo para um caso que nunca viu. Por isso a aplicação avisa quando os sinais vitais estão **fora do padrão dos dados de treino**, com dois sinais complementares:
+
+- **Valor fora da faixa do treino.** O dataset tem faixas estreitas: PA diastólica de 49 a 100 mmHg, frequência cardíaca de 60 a 90 bpm, glicemia de 6,0 a 19,0 mmol/L e temperatura de 36,7 a 39,4 °C.
+- **Combinação atípica**, detectada por um **Isolation Forest** (aprendizado não supervisionado; 300 árvores; `contamination` 0,02, o que marca 2% do treino).
+
+Na calibração vimos por que um só sinal não basta. O Isolation Forest só faz cortes dentro da faixa vista no treino. Por isso PA 240/150 com FC 190 recebeu quase o mesmo score (−0,011) que o caso de alto risco de exemplo (−0,007). Uma glicemia normal de 4,8 mmol/L, abaixo de tudo o que o modelo viu, nem chegou a ser marcada.
+
+O aviso não muda a classe nem a prioridade e não é alerta clínico. Ele diz à profissional que confira a digitação e confie menos na previsão. O próprio exemplo de alto risco dispara o aviso, porque PA diastólica 104 e FC 92 estão acima do máximo do treino. O exemplo de baixo risco também dispara, porque 36,6 °C está abaixo da menor temperatura do dataset: o dataset não tem temperaturas normais baixas.
+
 ## 6. LLM
 
 O Claude é usado em duas etapas, ambas com **temperatura baixa (0,2)** e **saída estruturada** (Pydantic):
@@ -118,7 +130,7 @@ Comparamos os indicadores extraídos com os rótulos dos 30 relatos sintéticos.
 
 Os erros da linha de base mostram por que usar uma LLM. "Gravidez" disparou o indicador de violência na gestação em relatos sem violência, porque a regra não entende contexto. "Ele me bate" não foi reconhecido, por falta do verbo na lista. As métricas do `mock` são **otimistas**: as palavras-chave e os relatos foram escritos pela mesma equipe.
 
-O Claude encontrou todos os indicadores esperados, inclusive todos os graves (recall 1,00), em 36,6 s para os 30 relatos. A precisão ficou igual à da linha de base, mas por outro motivo: o Claude erra por excesso, não por falta. Ele marcou indicadores a mais em 5 relatos, e `AMEACA` foi o mais frequente (3 vezes). Um exemplo é "bebe muito e fica gritando comigo", que recebeu `AMEACA`. O único alarme num relato rotulado sem violência é discutível: o relato descreve gritos, xingamentos e humilhação na frente dos vizinhos. Para triagem, errar por excesso é o lado certo, porque a profissional confirma ou descarta cada indicador na decisão. Resultado completo em `results/eval_fonar_claude.json`.
+O Claude encontrou todos os indicadores esperados, inclusive todos os graves (recall 1,00), em 36,6 s para os 30 relatos. A precisão ficou igual à da linha de base, mas por outro motivo: o Claude erra por excesso, não por falta. Ele marcou indicadores a mais em 5 relatos, e `AMEACA` foi o mais frequente (3 vezes). Um exemplo é "bebe muito e fica gritando comigo", que recebeu `AMEACA`. O único alarme num relato rotulado sem violência é discutível: o relato descreve gritos, xingamentos e humilhação na frente dos vizinhos. Para triagem, errar por excesso é o lado certo, porque a profissional confirma ou descarta cada indicador na decisão. Resultado completo em `results/eval_fonar_claude.json`. Com a anonimização pelo Azure Language antes das regras locais, o resultado foi idêntico caso a caso (39,8 s): mascarar nomes com o Azure não tirou do LLM nenhuma pista de violência (`results/eval_fonar_claude_azure_pii.json`).
 
 ## 9. Segurança, ética e LGPD
 
@@ -128,14 +140,18 @@ O Claude encontrou todos os indicadores esperados, inclusive todos os graves (re
 - **Rastreabilidade.** Cada análise grava hash da entrada, versão do modelo, probabilidades, indicadores, trechos citados, consulta ao RAG, trace com tempos e configuração (sem segredos).
 - **Falha segura.** Sem chave de API ou com a LLM fora do ar, a aplicação continua com ML, SHAP e protocolos e informa claramente "LLM indisponível". Ela nunca troca de modelo sem avisar.
 - **Validação de entrada.** Sinais vitais fora da faixa fisiológica são recusados com mensagem em português, antes de o modelo rodar.
+- **Anonimização com Azure Language (opcional).** Com `GUARDIA_PII_BACKEND=azure`, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: "ontem" e "semana passada" importam para a análise.
+  - **A troca de privacidade.** Com essa opção, o relato **bruto** sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.
+  - **Se o Azure falhar** (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.
+- **Relato por áudio (opcional).** A profissional pode ditar o relato por até 55 s (o Azure aceita até 60 s no plano gratuito; a margem cobre o atraso do gravador). O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. **O áudio não é gravado** em disco nem na auditoria; um teste automatizado confere isso.
 
 ## 10. Limitações e próximos passos
 
 - **Dados.** 451 casos de uma única região, sem idade gestacional, paridade ou exames. O modelo demonstra o fluxo e não tem validade clínica. O próximo passo seria usar dados brasileiros (SINASC/SIH) com aprovação ética.
 - **Relatos sintéticos.** A avaliação precisa ser refeita com relatos reais anonimizados e com rotulagem por especialistas.
-- **Anonimização por regras.** Pode deixar escapar nomes incomuns. Uma alternativa é um serviço de detecção de PII, como o Azure AI Language.
+- **Anonimização por regras.** Pode deixar escapar nomes incomuns. O Azure Language reduz esse risco (seção 9), ao custo de enviar o relato bruto a um serviço externo.
 - **Escopo do RAG.** São 3 documentos. Perguntas fora deles recebem "informação insuficiente".
-- **Extensões planejadas.** Relato por áudio (transcrição), detecção de anomalias nos sinais vitais e PII gerenciada.
+- **Faixas estreitas do dataset.** Valores clinicamente normais, como temperatura de 36,5 °C, FC de 95 bpm ou glicemia de 4,8 mmol/L, ficam fora do que o modelo viu. A aplicação avisa (seção 5), mas o remédio é mais dado.
 
 ## 11. Como reproduzir
 

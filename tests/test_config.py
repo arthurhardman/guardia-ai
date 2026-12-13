@@ -24,3 +24,12 @@ def test_public_dict_hides_key():
     pub = s.public_dict()
     assert "sk-x" not in str(pub)
     assert pub["llm_model"] == "claude-haiku-5-5"
+
+
+def test_public_dict_sem_chaves_azure():
+    s = Settings(_env_file=None, azure_language_key="lang-segredo", azure_speech_key="speech-segredo")
+    pub = s.public_dict()
+    assert "lang-segredo" not in str(pub) and "speech-segredo" not in str(pub)
+    assert pub["azure_language_key_definida"] is True
+    assert pub["azure_speech_key_definida"] is True
+    assert "azure_language_key" not in pub and "azure_speech_key" not in pub

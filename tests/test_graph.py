@@ -36,6 +36,7 @@ def deps(tmp_path, artifact):
 def test_trace_has_all_nodes(deps):
     st = analisar(ALTO, "Ele me empurrou e grita comigo todo dia.", deps)
     assert [t["no"] for t in st["trace"]] == NOS
+    assert NOS[:4] == ["anonimizar", "prever_risco", "checar_anomalia", "explicar"]
     assert all(t["ms"] >= 0 for t in st["trace"])
     assert st["analise_id"]
 
@@ -43,7 +44,7 @@ def test_trace_has_all_nodes(deps):
 def test_empty_relato_skips_analysis(deps):
     st = analisar(BAIXO, "   ", deps)
     nos = [t["no"] for t in st["trace"]]
-    assert "analisar_relato" not in nos and len(nos) == 7
+    assert "analisar_relato" not in nos and len(nos) == 8
     assert st.get("analise") is None
     assert st["parecer"].startswith("Sem relato informado.")
 
@@ -120,3 +121,48 @@ def test_missing_api_key_degrades_instead_of_crashing(deps, monkeypatch):
     assert "LLM indisponível" in st["parecer"]
     assert any("ANTHROPIC_API_KEY" in e for e in st["erros"])
     assert st["predicao"].classe == "high risk"
+
+
+EXTREMO = Vitals(idade=34, pa_sistolica=240, pa_diastolica=150, glicemia_mmol=14,
+                 temperatura_c=36.9, freq_cardiaca=190)
+
+
+def test_anomalia_no_estado_e_auditoria(deps, synthetic_df):
+    from guardia.ml.anomaly import AnomalyDetector
+    deps.anomalia = AnomalyDetector.treinar(synthetic_df)
+    st = analisar(EXTREMO, "", deps)
+    assert st["anomalia"].alerta is True
+    ev = deps.audit.listar()[-1]
+    assert ev["anomalia"]["alerta"] is True
+    assert "fora do padrão dos dados de treino" in st["parecer"]
+
+
+def test_sem_detector_analise_segue(deps):
+    st = analisar(ALTO, "", deps)
+    assert st["anomalia"] is None
+    assert st["erros"] == []
+    item = next(t for t in st["trace"] if t["no"] == "checar_anomalia")
+    assert "não treinado" in item["saida_resumo"]
+
+
+def test_anonimizar_usa_azure_e_registra_falha(deps):
+    import httpx
+    from guardia.safety.pii_azure import AzurePII
+    deps.pii = AzurePII("https://x.cognitiveservices.azure.com/", "k",
+                        transport=httpx.MockTransport(lambda req: httpx.Response(401)))
+    st = analisar(BAIXO, "Meu marido Carlos me ameaçou.", deps)
+    assert any(e.startswith("anonimizar: Azure indisponível") for e in st["erros"])
+    assert "Carlos" not in st["relato_anon"]
+    item = next(t for t in st["trace"] if t["no"] == "anonimizar")
+    assert "regras" in item["saida_resumo"]
+
+
+def test_falha_na_anomalia_nao_derruba_a_analise(deps):
+    class Quebrado:
+        def avaliar(self, v):
+            raise ValueError("versão do sklearn incompatível")
+    deps.anomalia = Quebrado()
+    st = analisar(ALTO, "", deps)
+    assert st["anomalia"] is None
+    assert any(e.startswith("checar_anomalia:") for e in st["erros"])
+    assert st["predicao"].classe == "high risk" and st["analise_id"]

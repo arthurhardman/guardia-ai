@@ -15,7 +15,8 @@ def test_full_journey_analysis_then_decision(client):
     assert a["predicao"]["classe"] == "high risk"
     assert a["prioridade"] is True
     assert a["parecer"].rstrip().endswith(AVISO)
-    assert len(a["trace"]) == 8
+    assert len(a["trace"]) == 9
+    assert "anomalia" in a
     assert "AMEACA_MORTE" in [i["codigo"] for i in a["analise"]["indicadores"]]
     assert a["trechos"] and "citacao" in a["trechos"][0]
     d = client.post(f"/api/analises/{a['analise_id']}/decisao", json=DECISAO)

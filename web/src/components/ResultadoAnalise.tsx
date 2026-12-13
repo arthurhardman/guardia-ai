@@ -3,6 +3,8 @@ import { CLASSE_PT, type AnaliseOut, type Classe, type IndicadorFonar } from '..
 import { ShapChart } from './ShapChart'
 import { Alerta, Badge, Card, CardTitle, cx } from './ui'
 
+const num = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+
 const COR: Record<Classe, string> = { 'low risk': 'bg-emerald-500', 'mid risk': 'bg-amber-500', 'high risk': 'bg-red-600' }
 
 export function ResultadoAnalise({ a, catalogo }: { a: AnaliseOut; catalogo: IndicadorFonar[] }) {
@@ -16,6 +18,17 @@ export function ResultadoAnalise({ a, catalogo }: { a: AnaliseOut; catalogo: Ind
         </Alerta>
       )}
       {a.erros.map((e) => <Alerta key={e} tom="alerta" titulo="Etapa com falha">{e}</Alerta>)}
+      {a.anomalia?.alerta && (
+        <Alerta tom="alerta" titulo="Sinais vitais fora do padrão dos dados de treino">
+          <p>O modelo de risco nunca viu um caso assim. Confira a digitação e confie menos na previsão.</p>
+          <ul className="mt-1 list-disc pl-5">
+            {a.anomalia.fora_da_faixa.map((f) => (
+              <li key={f.rotulo}>{`${f.rotulo}: ${num(f.valor)} ${f.unidade} (no treino: ${num(f.minimo)} a ${num(f.maximo)})`}</li>
+            ))}
+            {a.anomalia.anomalo && <li>combinação atípica entre os sinais vitais</li>}
+          </ul>
+        </Alerta>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2">
