@@ -9,7 +9,7 @@
 | Tempo | Bloco | O que mostrar | O que falar |
 |---|---|---|---|
 | 0:00–1:00 | **Problema** | slide ou README, seção "O problema" | No pré-natal, a mesma profissional precisa perceber risco clínico e risco de violência. Hoje são instrumentos separados. A Guardiã AI junta os dois num parecer de apoio, com fontes, e a decisão continua sendo dela. |
-| 1:00–2:30 | **Arquitetura** | diagrama mermaid do README ou o grafo na tela Bastidores | Fluxo LangGraph de 8 nós: anonimizar, ML, SHAP, LLM no relato, RAG, parecer, guardrail, auditoria. Mostrar a aresta tracejada: sem relato, a LLM não é chamada. |
+| 1:00–2:30 | **Arquitetura** | diagrama mermaid do README ou o grafo na tela Bastidores | Fluxo LangGraph de 9 nós: anonimizar, ML, checagem de fora do padrão, SHAP, LLM no relato, RAG, parecer, guardrail, auditoria. Mostrar a aresta tracejada: sem relato, a LLM não é chamada. |
 | 2:30–4:30 | **Dados e ML** | notebook 02: tabela de CV, matriz de confusão, tabela de limiar | 1.014 linhas, mas 562 duplicadas: sem limpar, as métricas mentem. Três modelos, critério recall de alto risco. Random Forest. Limiar 0,35: recall 0,91; nenhum alto risco do teste virou "baixo". |
 | 4:30–7:30 | **Demo: caso de alto risco** | Atendimento → exemplo `caso_alto_risco` → Analisar | Ler o relato (com o nome "Ricardo"). Mostrar: prioridade sugerida, alto risco com P=0,98, barras SHAP (PA sistólica e glicemia), indicadores FONAR com a frase literal como evidência, parecer com citações `[Manual…, p. N]` e `[FONAR…, p. N]`, e o aviso no fim. |
 | 7:30–8:30 | **Decisão humana** | formulário de decisão → "ajustar", retirar um indicador, justificar → Registrar | A IA sugere, a profissional decide. A justificativa é obrigatória e o parecer da IA nunca é editado. |

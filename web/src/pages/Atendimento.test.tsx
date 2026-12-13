@@ -23,10 +23,13 @@ vi.mock('../api/client', async (orig) => {
   return {
     ...real,
     api: {
-      exemplos: vi.fn(), fonar: vi.fn(), analisar: vi.fn(), decidir: vi.fn(),
+      exemplos: vi.fn(), fonar: vi.fn(), analisar: vi.fn(), decidir: vi.fn(), saude: vi.fn(), transcrever: vi.fn(),
     },
   }
 })
+vi.mock('../audio/gravador', () => ({
+  gravarAudio: vi.fn(async () => ({ parar: async () => new Blob(['wav'], { type: 'audio/wav' }), cancelar: () => {} })),
+}))
 const { api } = await import('../api/client')
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>
 
@@ -34,6 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   m.exemplos.mockResolvedValue([{ nome: 'caso_alto_risco', vitals: { idade: 34, pa_sistolica: 158 }, relato: 'Meu companheiro Ricardo bebe.' }])
   m.fonar.mockResolvedValue([{ codigo: 'AMEACA_MORTE', pergunta: 'Houve ameaça de morte?', grave: true }])
+  m.saude.mockResolvedValue({ status: 'ok', llm_backend: 'mock', trechos_indice: 10, transcricao: false })
 })
 
 test('fills example and shows result', async () => {
@@ -125,4 +129,34 @@ test('sem alerta de anomalia quando dentro do padrão', async () => {
   await u.click(screen.getByRole('button', { name: 'Analisar' }))
   await screen.findByText('Alto risco', { selector: 'p' })
   expect(screen.queryByText('Sinais vitais fora do padrão dos dados de treino')).not.toBeInTheDocument()
+})
+
+test('botão de gravar só aparece com transcrição configurada', async () => {
+  renderApp(<Atendimento />)
+  await waitFor(() => expect(m.saude).toHaveBeenCalled())
+  expect(screen.queryByRole('button', { name: /Gravar relato/ })).not.toBeInTheDocument()
+})
+
+test('texto transcrito entra no relato', async () => {
+  const u = userEvent.setup()
+  m.saude.mockResolvedValue({ status: 'ok', llm_backend: 'mock', trechos_indice: 10, transcricao: true })
+  m.transcrever.mockResolvedValue({ texto: 'Ele me empurrou.' })
+  renderApp(<Atendimento />)
+  await u.type(screen.getByLabelText('Relato da paciente'), 'Começo.')
+  await u.click(await screen.findByRole('button', { name: /Gravar relato/ }))
+  await u.click(await screen.findByRole('button', { name: /Parar/ }))
+  await waitFor(() => expect(screen.getByLabelText('Relato da paciente')).toHaveValue('Começo. Ele me empurrou.'))
+  expect(m.transcrever).toHaveBeenCalledTimes(1)
+})
+
+test('erro de transcrição não apaga o relato', async () => {
+  const u = userEvent.setup()
+  m.saude.mockResolvedValue({ status: 'ok', llm_backend: 'mock', trechos_indice: 10, transcricao: true })
+  m.transcrever.mockRejectedValue(new ApiError(422, ['Não entendi o áudio. Fale mais perto do microfone e tente de novo.']))
+  renderApp(<Atendimento />)
+  await u.type(screen.getByLabelText('Relato da paciente'), 'Começo.')
+  await u.click(await screen.findByRole('button', { name: /Gravar relato/ }))
+  await u.click(await screen.findByRole('button', { name: /Parar/ }))
+  expect(await screen.findByText(/Não entendi o áudio/)).toBeInTheDocument()
+  expect(screen.getByLabelText('Relato da paciente')).toHaveValue('Começo.')
 })

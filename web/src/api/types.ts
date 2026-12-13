@@ -55,7 +55,7 @@ export interface Decisao {
 }
 
 export interface Exemplo { nome: string; vitals: Partial<Vitals>; relato: string }
-export interface Saude { status: 'ok'; llm_backend: string; trechos_indice: number }
+export interface Saude { status: 'ok'; llm_backend: string; trechos_indice: number; transcricao: boolean }
 export interface PerguntaOut { resposta: string; trechos: Trecho[]; erro: string | null }
 export type Contexto = 'todos' | 'saude' | 'seguranca'
 

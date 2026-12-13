@@ -17,16 +17,17 @@ Esses sinais normalmente são avaliados em momentos e instrumentos diferentes. O
 
 ## 2. Solução e arquitetura
 
-A aplicação é um fluxo **LangGraph** de 8 nós. Cada nó registra um *trace* com entrada, saída e tempo:
+A aplicação é um fluxo **LangGraph** de 9 nós. Cada nó registra um *trace* com entrada, saída e tempo:
 
-1. **anonimizar.** Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Daqui em diante só circula o texto anonimizado.
+1. **anonimizar.** Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Usa regras locais e, opcionalmente, o Azure Language antes delas. Daqui em diante só circula o texto anonimizado.
 2. **prever_risco.** Um modelo de ML classifica o risco materno (baixo, médio ou alto) a partir de 6 sinais vitais.
-3. **explicar.** O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.
-4. **analisar_relato.** O Claude identifica **indicadores de risco do FONAR** (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a **frase literal** do relato como evidência. Este nó é pulado quando não há relato.
-5. **buscar_protocolos.** RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.
-6. **gerar_parecer.** O Claude redige o parecer em 5 seções, citando `[documento, p. N]`.
-7. **guardrail_saida.** Remove frases com dose, prescrição ou afirmação diagnóstica e anexa o aviso fixo.
-8. **registrar.** Grava a análise completa em JSONL, num registro em que só se acrescenta e nada se edita.
+3. **checar_anomalia.** Avisa quando os sinais vitais estão fora do padrão dos dados de treino (Isolation Forest + faixas; seção 5).
+4. **explicar.** O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.
+5. **analisar_relato.** O Claude identifica **indicadores de risco do FONAR** (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a **frase literal** do relato como evidência. Este nó é pulado quando não há relato.
+6. **buscar_protocolos.** RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.
+7. **gerar_parecer.** O Claude redige o parecer em 5 seções, citando `[documento, p. N]`.
+8. **guardrail_saida.** Remove frases com dose, prescrição ou afirmação diagnóstica e anexa o aviso fixo.
+9. **registrar.** Grava a análise completa em JSONL, num registro em que só se acrescenta e nada se edita.
 
 Em seguida a profissional **aceita, ajusta ou descarta** a sugestão, com justificativa obrigatória. A decisão é gravada ligada à análise. O parecer da IA nunca é editado.
 
@@ -142,6 +143,7 @@ O Claude encontrou todos os indicadores esperados, inclusive todos os graves (re
 - **Anonimização com Azure Language (opcional).** Com `GUARDIA_PII_BACKEND=azure`, o serviço de PII do Azure detecta nomes, telefones, e-mails, endereços, CPF e IP, e depois as regras locais rodam por cima. Assim nada do que as regras já mascaravam escapa. Datas ficam de fora de propósito: "ontem" e "semana passada" importam para a análise.
   - **A troca de privacidade.** Com essa opção, o relato **bruto** sai da máquina e vai ao recurso do Azure no Brasil Sul. É um serviço de processamento, não de armazenamento, mas a escolha deve ser feita em conjunto com o controlador dos dados.
   - **Se o Azure falhar** (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.
+- **Relato por áudio (opcional).** A profissional pode ditar o relato, por até 60 s, limite do plano gratuito. O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. **O áudio não é gravado** em disco nem na auditoria; um teste automatizado confere isso.
 
 ## 10. Limitações e próximos passos
 

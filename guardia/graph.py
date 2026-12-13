@@ -18,6 +18,7 @@ from typing import Annotated, Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from guardia.audio import AzureSpeech, build_speech
 from guardia.audit import AuditLog
 from guardia.config import Settings
 from guardia.llm.factory import build_components
@@ -70,6 +71,7 @@ class Deps:
     settings: Settings
     anomalia: AnomalyDetector | None = None  # sem o artefato, a análise segue sem esse sinal
     pii: AzurePII | None = None  # None = só regras locais (GUARDIA_PII_BACKEND=regex)
+    speech: AzureSpeech | None = None  # None = sem transcrição de áudio
 
     @classmethod
     def from_settings(cls, s: Settings) -> "Deps":
@@ -77,7 +79,8 @@ class Deps:
         anomalia = AnomalyDetector.load(s.anomaly_path) if Path(s.anomaly_path).exists() else None
         return cls(predictor=RiskPredictor.load(s.model_path, s.high_risk_threshold),
                    analyzer=analyzer, retriever=Retriever(s), writer=writer,
-                   audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia, pii=build_pii(s))
+                   audit=AuditLog(s.audit_path), settings=s, anomalia=anomalia, pii=build_pii(s),
+                   speech=build_speech(s))
 
 
 def _no(nome: str, fn: Callable[[GuardiaState], tuple[dict, str, str]]):

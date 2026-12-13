@@ -25,10 +25,11 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 </ul>
 <p>Esses sinais normalmente são avaliados em momentos e instrumentos diferentes. O objetivo da Guardiã AI é reunir os dois num <strong>parecer de apoio único, explicável e com fontes citadas</strong>, deixando a decisão sempre com a profissional e registrando essa decisão para auditoria.</p>
 <h2>2. Solução e arquitetura</h2>
-<p>A aplicação é um fluxo <strong>LangGraph</strong> de 8 nós. Cada nó registra um <em>trace</em> com entrada, saída e tempo:</p>
+<p>A aplicação é um fluxo <strong>LangGraph</strong> de 9 nós. Cada nó registra um <em>trace</em> com entrada, saída e tempo:</p>
 <ol>
-<li><strong>anonimizar.</strong> Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Daqui em diante só circula o texto anonimizado.</li>
+<li><strong>anonimizar.</strong> Remove nome, CPF, telefone, e-mail, CEP, data e endereço do relato, para atender a LGPD. Usa regras locais e, opcionalmente, o Azure Language antes delas. Daqui em diante só circula o texto anonimizado.</li>
 <li><strong>prever_risco.</strong> Um modelo de ML classifica o risco materno (baixo, médio ou alto) a partir de 6 sinais vitais.</li>
+<li><strong>checar_anomalia.</strong> Avisa quando os sinais vitais estão fora do padrão dos dados de treino (Isolation Forest + faixas; seção 5).</li>
 <li><strong>explicar.</strong> O SHAP mostra quais sinais vitais mais pesaram na classe sugerida.</li>
 <li><strong>analisar_relato.</strong> O Claude identifica <strong>indicadores de risco do FONAR</strong> (Formulário Nacional de Avaliação de Risco, Res. Conjunta CNJ/CNMP 5/2020). Cada indicador vem com a <strong>frase literal</strong> do relato como evidência. Este nó é pulado quando não há relato.</li>
 <li><strong>buscar_protocolos.</strong> RAG sobre documentos oficiais, com filtro por contexto: saúde e segurança.</li>
@@ -237,6 +238,7 @@ blockquote { border-left: 4px solid #e0a8b8; margin: 8px 0; padding: 4px 12px; b
 <li><strong>Se o Azure falhar</strong> (timeout, chave inválida ou cota gratuita esgotada), a aplicação usa só as regras e registra o motivo. O relato bruto nunca segue para a LLM.</li>
 </ul>
 </li>
+<li><strong>Relato por áudio (opcional).</strong> A profissional pode ditar o relato, por até 60 s, limite do plano gratuito. O navegador converte o áudio para WAV 16 kHz e a API o envia ao Azure Speech (Brasil Sul). O texto volta para o campo Relato, onde pode ser corrigido antes da análise, e daí segue o caminho normal: anonimização primeiro. <strong>O áudio não é gravado</strong> em disco nem na auditoria; um teste automatizado confere isso.</li>
 </ul>
 <h2>10. Limitações e próximos passos</h2>
 <ul>

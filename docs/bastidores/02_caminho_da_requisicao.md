@@ -6,13 +6,14 @@ O clique na tela React vira um `POST /api/analises`, e a FastAPI chama `graph.in
 
 ## O grafo
 
-O fluxo é um `StateGraph` do **LangGraph**, montado em `build_graph` ([`guardia/graph.py:92`](../../guardia/graph.py)). Cada nó é uma função pequena que lê o estado, devolve só o que mudou e grava uma linha de **trace**: nome do nó, resumo da entrada e da saída e tempo em ms.
+O fluxo é um `StateGraph` do **LangGraph**, montado em `build_graph` ([`guardia/graph.py:101`](../../guardia/graph.py)). Cada nó é uma função pequena que lê o estado, devolve só o que mudou e grava uma linha de **trace**: nome do nó, resumo da entrada e da saída e tempo em ms.
 
 ```mermaid
 flowchart TD
   S([Analisar]) --> A[anonimizar<br/>tira nome, CPF, telefone…]
   A --> P[prever_risco<br/>modelo de ML]
-  P --> X[explicar<br/>SHAP]
+  P --> N[checar_anomalia<br/>fora do padrão do treino?]
+  N --> X[explicar<br/>SHAP]
   X -->|tem relato| R[analisar_relato<br/>LLM → indicadores FONAR]
   X -.->|relato vazio| B
   R --> B[buscar_protocolos<br/>RAG saúde + segurança]
@@ -26,14 +27,15 @@ flowchart TD
 
 | Nó | Onde | O que faz | Se der errado |
 |---|---|---|---|
-| `anonimizar` | `graph.py:93` → `safety/anonymize.py` | troca dados pessoais por `[NOME]`, `[CPF]`… **Daqui em diante só circula o texto anonimizado.** | — |
-| `prever_risco` | `graph.py:99` → `ml/predictor.py:91` | probabilidades das 3 classes + regra do limiar | dados fora da faixa são barrados antes, com mensagem em português |
-| `explicar` | `graph.py:104` | 6 fatores SHAP que mais pesaram | — |
-| `analisar_relato` | `graph.py:108` → `llm/relato.py` | LLM devolve indicadores FONAR **com a frase literal** do relato como evidência | erro vai para `erros` e o fluxo segue |
-| `buscar_protocolos` | `graph.py:116` | consulta de saúde (sempre) e de segurança (se houver indicador) | base vazia → aviso no parecer |
-| `gerar_parecer` | `graph.py:136` → `llm/parecer.py` | parecer em 5 seções, citando `[doc, p. N]` | "LLM indisponível" + aviso |
-| `guardrail_saida` | `graph.py:155` → `safety/guardrails.py` | remove frases com dose, prescrição ou diagnóstico e garante o AVISO no fim | — |
-| `registrar` | `graph.py:160` → `audit.py:37` | grava tudo numa linha JSON, com `id` | — |
+| `anonimizar` | `graph.py:102` → `safety/pii_azure.py` + `safety/anonymize.py` | troca dados pessoais por `[NOME]`, `[CPF]`… (Azure Language opcional, regras sempre). **Daqui em diante só circula o texto anonimizado.** | Azure fora → só regras, motivo em `erros` |
+| `prever_risco` | `graph.py:111` → `ml/predictor.py:91` | probabilidades das 3 classes + regra do limiar | dados fora da faixa são barrados antes, com mensagem em português |
+| `checar_anomalia` | `graph.py:116` → `ml/anomaly.py` | valores fora da faixa do treino + combinação atípica (Isolation Forest) | sem o artefato, segue sem o sinal |
+| `explicar` | `graph.py:128` | 6 fatores SHAP que mais pesaram | — |
+| `analisar_relato` | `graph.py:132` → `llm/relato.py` | LLM devolve indicadores FONAR **com a frase literal** do relato como evidência | erro vai para `erros` e o fluxo segue |
+| `buscar_protocolos` | `graph.py:140` | consulta de saúde (sempre) e de segurança (se houver indicador) | base vazia → aviso no parecer |
+| `gerar_parecer` | `graph.py:160` → `llm/parecer.py` | parecer em 5 seções, citando `[doc, p. N]` | "LLM indisponível" + aviso |
+| `guardrail_saida` | `graph.py:180` → `safety/guardrails.py` | remove frases com dose, prescrição ou diagnóstico e garante o AVISO no fim | — |
+| `registrar` | `graph.py:185` → `audit.py:37` | grava tudo numa linha JSON, com `id` | — |
 
 **Por que o relato vazio pula um nó?** É a aresta condicional `_tem_relato` (`graph.py:88`). Sem relato, não há o que a LLM analisar, e o parecer diz "Sem relato informado." em vez de inventar indicadores.
 

@@ -60,6 +60,7 @@ class Saude(BaseModel):
     status: Literal["ok"] = "ok"
     llm_backend: str
     trechos_indice: int
+    transcricao: bool = False
 
 
 class Exemplo(BaseModel):

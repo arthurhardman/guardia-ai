@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from guardia.api.schemas import (AnaliseIn, AnaliseOut, Exemplo, PerguntaIn, PerguntaOut, Prompts, Saude,
                                  TrechoOut)
+from guardia.audio import AudioNaoEntendido
 from guardia.audit import Decisao
 from guardia.config import Settings, get_settings
 from guardia.graph import Deps, analisar, build_graph
@@ -22,6 +23,9 @@ from guardia.safety.fonar import FONAR_INDICADORES
 from guardia.safety.guardrails import sanitize_output
 
 RAIZ = Path(__file__).resolve().parents[2]
+
+# 60 s de WAV PCM 16 kHz mono = 1,92 MB; 2,5 MB dá folga para o cabeçalho e arredondamentos.
+MAX_AUDIO = 2_500_000
 
 _CAMPOS = {"justificativa": "Justificativa", "profissional": "Profissional", "pergunta": "Pergunta"}
 
@@ -76,7 +80,8 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
     @app.get("/api/saude", response_model=Saude, tags=["sistema"])
     def saude(request: Request):
         d = _deps(request)
-        return Saude(llm_backend=d.settings.llm_backend, trechos_indice=d.retriever.total())
+        return Saude(llm_backend=d.settings.llm_backend, trechos_indice=d.retriever.total(),
+                     transcricao=d.speech is not None)
 
     @app.get("/api/exemplos", response_model=list[Exemplo], tags=["sistema"])
     def exemplos():
@@ -106,6 +111,28 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
             anon_contagem=st.get("anon_contagem", {}), consulta_rag=st.get("consulta_rag") or "",
             guardrail_removidos=st.get("guardrail_removidos", []), erros=st.get("erros", []),
             trace=st.get("trace", []), prompts=prompts)
+
+    @app.post("/api/transcricoes", tags=["análise"],
+              openapi_extra={"requestBody": {"content": {"audio/wav": {"schema": {"type": "string",
+                                                                                   "format": "binary"}}}}})
+    async def transcrever(request: Request):
+        """Relato ditado: WAV PCM 16 kHz mono (até 60 s) → texto. O áudio não é guardado.
+        Erros do Azure voltam como 424, nunca 502/503/504 (que o front lê como "API fora do ar")."""
+        d = _deps(request)
+        if d.speech is None:
+            raise HTTPException(404, detail=["Transcrição não configurada (GUARDIA_AZURE_SPEECH_KEY)"])
+        wav = await request.body()
+        if not wav:
+            raise HTTPException(422, detail=["Áudio vazio"])
+        if len(wav) > MAX_AUDIO:
+            raise HTTPException(413, detail=["Áudio grande demais: grave até 60 s"])
+        try:
+            texto = d.speech.transcrever(wav)
+        except AudioNaoEntendido:
+            raise HTTPException(422, detail=["Não entendi o áudio. Fale mais perto do microfone e tente de novo."])
+        except Exception as e:
+            raise HTTPException(424, detail=[str(e)])
+        return {"texto": texto}
 
     def _buscar(d: Deps, analise_id: str) -> tuple[dict, dict | None]:
         evs = d.audit.listar()

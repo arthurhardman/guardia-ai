@@ -21,7 +21,8 @@ async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
   try {
     r = await fetch(`/api${caminho}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      // JSON por padrão; corpo binário (áudio) leva o próprio Content-Type.
+      headers: { ...(typeof init?.body === 'string' ? { 'Content-Type': 'application/json' } : {}), ...(init?.headers ?? {}) },
     })
   } catch {
     throw new ApiError(0, [SEM_API])
@@ -53,4 +54,6 @@ export const api = {
   saude: () => chamar<Saude>('/saude'),
   exemplos: () => chamar<Exemplo[]>('/exemplos'),
   fonar: () => chamar<IndicadorFonar[]>('/fonar'),
+  transcrever: (wav: Blob) =>
+    chamar<{ texto: string }>('/transcricoes', { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav' } }),
 }

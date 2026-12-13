@@ -17,3 +17,15 @@ test('422 traz as mensagens da API', async () => {
   expect(e.status).toBe(422)
   expect(e.mensagens).toEqual(['idade: inválida'])
 })
+
+test('POST JSON manda application/json; áudio manda audio/wav e o Blob cru', async () => {
+  const f = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ texto: 'oi' }), { status: 200 }))
+  vi.stubGlobal('fetch', f)
+  await api.perguntar('quando encaminhar?', 'todos')
+  expect(f.mock.calls[0][1].headers).toEqual({ 'Content-Type': 'application/json' })
+  const wav = new Blob(['x'], { type: 'audio/wav' })
+  await api.transcrever(wav)
+  expect(f.mock.calls[1][0]).toBe('/api/transcricoes')
+  expect(f.mock.calls[1][1].headers).toEqual({ 'Content-Type': 'audio/wav' })
+  expect(f.mock.calls[1][1].body).toBe(wav)
+})
