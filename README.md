@@ -49,12 +49,45 @@ flowchart TD
 
 ### Com Docker (recomendado)
 
-```bash
-cp .env.example .env          # preencha ANTHROPIC_API_KEY (opcional)
-docker compose up -d --build  # 1ª subida indexa os PDFs (~2 min)
-```
+**Nenhuma chave é obrigatória.** Os modelos treinados já estão no repositório. Só os PDFs dos protocolos precisam ser baixados à mão.
 
-Abra http://localhost:8080. São dois containers: `api` (FastAPI, porta interna 8000) e `web` (nginx com o React, que repassa `/api` para a `api`). Sem a chave, a aplicação funciona com ML, SHAP e RAG, e as etapas do LLM aparecem como "Etapa com falha".
+1. Instale e abra o Docker Desktop.
+2. Clone e crie o `.env`:
+   ```bash
+   git clone https://github.com/arthurhardman/guardia-ai.git && cd guardia-ai
+   cp .env.example .env
+   ```
+3. No `.env`, escolha o LLM:
+   - **Sem chave:** `GUARDIA_LLM_BACKEND=mock`. Relato e parecer usam respostas fixas, sem rede.
+   - **Com chave da Anthropic:** deixe `GUARDIA_LLM_BACKEND=claude` e preencha `ANTHROPIC_API_KEY`.
+   - Com `claude` e sem chave, a aplicação sobe, mas as etapas do LLM aparecem como "Etapa com falha".
+4. Baixe os 3 PDFs **pelo navegador** e salve em `data/kb/` com exatamente estes nomes. Eles não vão para o Git, e o gov.br bloqueia download automático.
+
+   | salvar como | baixar de |
+   |---|---|
+   | `manual_gestacao_alto_risco_2022.pdf` | https://bvsms.saude.gov.br/bvs/publicacoes/manual_gestacao_alto_risco.pdf |
+   | `resolucao_cnj_cnmp_5_2020_fonar.pdf` | https://atos.cnj.jus.br/files/compilado190716202508066893a7e440efa.pdf |
+   | `norma_tecnica_violencia_sexual.pdf` | https://bibliotecadigital.mj.gov.br/bitstream/1/2313/1/atencao_humanizada_pessoas_situacao_violencia_sexual.pdf |
+
+5. Suba:
+   ```bash
+   docker compose up -d --build
+   ```
+   A primeira subida demora alguns minutos: baixa o modelo de embeddings e indexa os PDFs. Depois abra http://localhost:8080.
+
+São dois containers: `api` (FastAPI, porta interna 8000) e `web` (nginx com o React, que repassa `/api` para a `api`).
+
+**Se algo não funcionar**
+
+| Sintoma | O que fazer |
+|---|---|
+| Aba Protocolos vazia, parecer sem citações | Faltam os PDFs em `data/kb/`. Coloque-os e rode `docker compose restart api`: ele indexa na subida. |
+| "Etapa com falha" no relato e no parecer | Sem chave do Claude. Use `GUARDIA_LLM_BACKEND=mock` ou preencha `ANTHROPIC_API_KEY`, e rode `docker compose up -d`. |
+| Erro de porta 8080 em uso | Troque `"8080:80"` no `docker-compose.yml` (ex.: `"8081:80"`) e abra essa porta. |
+| Sem botão de gravar áudio | Esperado sem `GUARDIA_AZURE_SPEECH_KEY`. Digite o relato. |
+| `web` não sobe | Ele espera a `api` ficar saudável. Veja `docker compose logs api`. |
+
+Os recursos do Azure (áudio e anonimização pelo Azure Language) são opcionais. Sem eles, a anonimização usa as regras locais.
 
 ### Local (venv)
 
